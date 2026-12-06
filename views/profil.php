@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fields = ['npsn','nama_sekolah','status','jenjang','alamat','rt_rw','desa','kecamatan',
                'kabupaten','provinsi','kode_pos','telp','email','kepala_sekolah',
                'guru_kelompok','tahun_ajaran','semester','cover_note','nip_kepala','nip_guru',
-               'kota','tanggal_raport','nss','tanggal_masuk'];
+               'kota','tanggal_raport','nss','tanggal_masuk','usia'];
     $curProfil = getProfil($db, $myId);
     $logo = $curProfil['logo'] ?? '';
     $backgroundRapot = $curProfil['background_rapot'] ?? '';
@@ -64,7 +64,7 @@ $profil = array_merge(array_fill_keys([
     'logo','background_rapot','npsn','nama_sekolah','status','jenjang','alamat','rt_rw',
     'desa','kecamatan','kabupaten','provinsi','kode_pos','telp','email','kepala_sekolah',
     'guru_kelompok','tahun_ajaran','semester','cover_note','nip_kepala','nip_guru','kota','tanggal_raport',
-    'nss','hide_aik','tanggal_masuk',
+    'nss','hide_aik','tanggal_masuk','usia',
 ], ''), $profil);
 page_header('Profil Lembaga', 'profil');
 ?>
@@ -282,6 +282,10 @@ page_header('Profil Lembaga', 'profil');
             <div class="form-group">
                 <label for="tanggal_masuk">Tanggal Masuk Awal (Biodata Anak)</label>
                 <input type="date" id="tanggal_masuk" name="tanggal_masuk" value="<?= e($profil['tanggal_masuk'] ?? '') ?>">
+            </div>
+            <div class="form-group">
+                <label for="usia">Usia (Cetak Isi Raport)</label>
+                <input type="text" id="usia" name="usia" value="<?= e($profil['usia'] ?? '') ?>" placeholder="mis. 5 tahun 6 bulan">
             </div>
             <div class="form-group col-span-3">
                 <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">

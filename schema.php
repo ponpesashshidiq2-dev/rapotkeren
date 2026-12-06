@@ -79,6 +79,7 @@ $db->exec("CREATE TABLE IF NOT EXISTS profil (
     hide_aik INTEGER NOT NULL DEFAULT 0,
     cover_note TEXT DEFAULT 'Nama Peserta Didik',
     tanggal_masuk TEXT DEFAULT '',
+    usia TEXT DEFAULT '',
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 )");
 
@@ -101,6 +102,9 @@ try {
 } catch (Exception $e) {}
 try {
     $db->exec("ALTER TABLE profil ADD COLUMN tanggal_masuk TEXT DEFAULT ''");
+} catch (Exception $e) {}
+try {
+    $db->exec("ALTER TABLE profil ADD COLUMN usia TEXT DEFAULT ''");
 } catch (Exception $e) {}
 try {
     $db->exec("ALTER TABLE profil ADD COLUMN kota TEXT DEFAULT ''");

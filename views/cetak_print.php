@@ -320,7 +320,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
                     <td class="m-lbl">Kelompok</td><td class="m-col">:</td><td class="m-val"><?= e($anak['kelompok'] ?: '-') ?></td>
                 </tr>
                 <tr>
-                    <td class="m-lbl">Usia</td><td class="m-col">:</td><td class="m-val"><?= e(usia($anak['tanggal_lahir'], $profil['tanggal_raport'] ?? '')) ?></td>
+                    <td class="m-lbl">Usia</td><td class="m-col">:</td><td class="m-val"><?= e($profil['usia'] ?? '') ?: e(usia($anak['tanggal_lahir'], $profil['tanggal_raport'] ?? '')) ?></td>
                     <td class="m-lbl">Tahun Ajaran</td><td class="m-col">:</td><td class="m-val"><?= e($profil['tahun_ajaran'] ?? '-') ?> (<?= e($profil['semester'] ?? '-') ?>)</td>
                 </tr>
             </table>
