@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/layout.php';
+require_once BASE_DIR . '/src/deskripsi.php';
 
 // ---- Aksi ----
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -23,22 +24,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('Sub-bidang dihapus.');
     }
 
-    if ($act === 'add_capaian') {
+    if ($act === 'add_capdesc') {
         $subId = (int)$_POST['sub_cp_id'];
+        $level = strtoupper(trim($_POST['level'] ?? ''));
         $teks = trim($_POST['teks'] ?? '');
-        if ($teks !== '') {
-            $st = $db->prepare('SELECT COALESCE(MAX(urutan),0)+1 u FROM capaian WHERE sub_cp_id=?');
-            $st->execute([$subId]);
+        if ($teks !== '' && in_array($level, array_keys(capaianLevels()), true)) {
+            $st = $db->prepare('SELECT COALESCE(MAX(urutan),0)+1 u FROM capaian_deskripsi WHERE sub_cp_id=? AND level=?');
+            $st->execute([$subId, $level]);
             $urut = (int)$st->fetch()['u'];
-            $db->prepare('INSERT INTO capaian (sub_cp_id, urutan, teks) VALUES (?,?,?)')
-               ->execute([$subId, $urut, $teks]);
-            flash('Capaian detail ditambahkan.');
+            $db->prepare('INSERT INTO capaian_deskripsi (sub_cp_id, level, urutan, teks) VALUES (?,?,?,?)')
+               ->execute([$subId, $level, $urut, $teks]);
+            flash('Deskripsi ditambahkan.');
         }
     }
 
-    if ($act === 'del_capaian') {
-        $db->prepare('DELETE FROM capaian WHERE id = ?')->execute([(int)$_POST['id']]);
-        flash('Capaian detail dihapus.');
+    if ($act === 'del_capdesc') {
+        $db->prepare('DELETE FROM capaian_deskripsi WHERE id = ?')->execute([(int)$_POST['id']]);
+        flash('Deskripsi dihapus.');
     }
 
     if ($act === 'add_cp') {
@@ -122,29 +124,41 @@ $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
             </form>
         </div>
         <?php
-        $caps = $db->prepare('SELECT * FROM capaian WHERE sub_cp_id = ? ORDER BY urutan, id');
+        $caps = $db->prepare('SELECT * FROM capaian_deskripsi WHERE sub_cp_id = ? ORDER BY urutan, id');
         $caps->execute([$sub['id']]);
-        $caps = $caps->fetchAll();
+        $byLevel = [];
+        foreach ($caps->fetchAll() as $d) $byLevel[$d['level']][] = $d;
         ?>
-        <ul class="cap-list">
-            <?php foreach ($caps as $c): ?>
-            <li>
-                <span><?= e($c['teks']) ?></span>
-                <form method="post" class="inline" onsubmit="return confirm('Hapus capaian ini?')">
-                    <input type="hidden" name="act" value="del_capaian">
-                    <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
-                    <button class="btn-link">hapus</button>
+        <div class="cap-levels">
+            <?php foreach (capaianLevels() as $lvl => $label): ?>
+            <div class="cap-level">
+                <div class="cap-level-head">
+                    <span class="cap-lvl-badge cap-lvl-<?= e($lvl) ?>"><?= e($lvl) ?></span>
+                    <span><?= e($label) ?></span>
+                </div>
+                <ul class="cap-list">
+                    <?php foreach ($byLevel[$lvl] ?? [] as $d): ?>
+                    <li>
+                        <span><?= e($d['teks']) ?></span>
+                        <form method="post" class="inline" onsubmit="return confirm('Hapus deskripsi ini?')">
+                            <input type="hidden" name="act" value="del_capdesc">
+                            <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
+                            <button class="btn-link">hapus</button>
+                        </form>
+                    </li>
+                    <?php endforeach; ?>
+                    <?php if (empty($byLevel[$lvl])): ?><li class="muted">Belum ada deskripsi.</li><?php endif; ?>
+                </ul>
+                <form method="post" class="add-form add-form-sm">
+                    <input type="hidden" name="act" value="add_capdesc">
+                    <input type="hidden" name="sub_cp_id" value="<?= (int)$sub['id'] ?>">
+                    <input type="hidden" name="level" value="<?= e($lvl) ?>">
+                    <input name="teks" placeholder="Tambah deskripsi <?= e($lvl) ?>..." required>
+                    <button class="btn btn-sm">Tambah</button>
                 </form>
-            </li>
+            </div>
             <?php endforeach; ?>
-            <?php if (!$caps): ?><li class="muted">Belum ada capaian detail.</li><?php endif; ?>
-        </ul>
-        <form method="post" class="add-form">
-            <input type="hidden" name="act" value="add_capaian">
-            <input type="hidden" name="sub_cp_id" value="<?= (int)$sub['id'] ?>">
-            <input name="teks" placeholder="Tambah capaian detail (mis. berbagi, menunggu giliran)" required>
-            <button class="btn btn-sm">Tambah</button>
-        </form>
+        </div>
     </div>
     <?php endforeach; ?>
 

@@ -3,8 +3,8 @@
 
 function backup_tables(): array {
     // Urutan aman terhadap foreign key (induk → anak)
-    return ['cp', 'sub_cp', 'capaian', 'profil', 'refleksi_pertanyaan',
-            'anak', 'share', 'penilaian', 'deskripsi', 'foto', 'refleksi', 'revisi'];
+    return ['cp', 'sub_cp', 'capaian_deskripsi', 'profil', 'refleksi_pertanyaan',
+            'anak', 'share', 'penilaian_centang', 'foto', 'refleksi', 'revisi'];
 }
 
 function backup_table_columns(PDO $db, string $table): array {

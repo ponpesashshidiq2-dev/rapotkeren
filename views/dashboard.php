@@ -5,8 +5,8 @@ page_header('Dashboard', 'dashboard');
 $scope = anakScope($db);
 $jumlahAnak = (int)$db->query('SELECT COUNT(*) c FROM anak a WHERE ' . $scope['where'])->fetch()['c'];
 $jumlahCp = (int)$db->query('SELECT COUNT(*) c FROM cp')->fetch()['c'];
-$jumlahCapaian = (int)$db->query('SELECT COUNT(*) c FROM capaian')->fetch()['c'];
-$tercentang = (int)$db->query('SELECT COUNT(*) c FROM penilaian p JOIN anak a ON a.id = p.anak_id WHERE ' . $scope['where'])->fetch()['c'];
+$jumlahCapaian = (int)$db->query('SELECT COUNT(*) c FROM capaian_deskripsi')->fetch()['c'];
+$tercentang = (int)$db->query('SELECT COUNT(*) c FROM penilaian_centang p JOIN anak a ON a.id = p.anak_id WHERE ' . $scope['where'])->fetch()['c'];
 $foto = (int)$db->query('SELECT COUNT(*) c FROM foto f JOIN anak a ON a.id = f.anak_id WHERE ' . $scope['where'] . ' AND f.file != ""')->fetch()['c'];
 $profil = getProfil($db);
 ?>
@@ -21,11 +21,11 @@ $profil = getProfil($db);
     </div>
     <div class="card">
         <div class="card-num"><?= $jumlahCapaian ?></div>
-        <div class="card-label">Total Indikator Capaian</div>
+        <div class="card-label">Total Deskripsi Capaian</div>
     </div>
     <div class="card">
         <div class="card-num"><?= $tercentang ?></div>
-        <div class="card-label">Capaian Dinilai (Skor 1–4)</div>
+        <div class="card-label">Deskripsi Tercentang (Masuk Raport)</div>
     </div>
     <div class="card">
         <div class="card-num"><?= $foto ?></div>
@@ -71,8 +71,8 @@ $profil = getProfil($db);
     <ol class="steps">
         <li>Lengkapi <strong><a href="index.php?route=profil">Profil Lembaga</a></strong> — atur nama satuan PAUD/TK, alamat, serta unggah logo untuk cover.</li>
         <li>Kelola daftar anak pada menu <strong><a href="index.php?route=anak">Data Anak</a></strong> (bisa input manual atau import file Excel/CSV).</li>
-        <li>Tinjau dan sesuaikan <strong><a href="index.php?route=capaian">Data Capaian</a></strong> — per sub-bidang & capaian indikator (bisa ditambah/diubah).</li>
-        <li>Buka menu <strong><a href="index.php?route=penilaian">Penilaian</a></strong> — beri <strong>skor 1–4</strong> untuk tiap capaian (deskripsi otomatis terisi dengan frasa predikat & bisa diedit manual).</li>
+        <li>Tinjau dan sesuaikan <strong><a href="index.php?route=capaian">Data Capaian</a></strong> — tiap sub-bidang punya 4 kolom deskripsi <strong>BB / MB / BSH / BSB</strong> (bisa ditambah/dihapus).</li>
+        <li>Buka menu <strong><a href="index.php?route=penilaian">Penilaian</a></strong> — <strong>centang deskripsi</strong> yang berlaku untuk anak; yang tercentang otomatis masuk raport, sisanya tidak.</li>
         <li>Buka menu <strong><a href="index.php?route=foto">Foto Kegiatan</a></strong> — unggah 2 foto per CP (portrait; pada Jati Diri &amp; Literasi foto tampil di lembar 2).</li>
         <li>Buka menu <strong><a href="index.php?route=refleksi">Refleksi Orang Tua</a></strong> — kelola daftar pertanyaan (tambah/hapus, berlaku semua anak).</li>
         <li>Buka menu <strong><a href="index.php?route=pertumbuhan">Pertumbuhan &amp; Kehadiran</a></strong> — isi data pertumbuhan &amp; rekap kehadiran per anak.</li>

@@ -36,7 +36,7 @@ function aik_seed_data(): array {
 }
 
 /**
- * Kembalikan CP AIK (beserta sub-bidang & capaian detail yang hilang).
+ * Kembalikan CP AIK (beserta sub-bidang yang hilang).
  * Idempoten: baris yang sudah ada tidak disentuh.
  * @return string[] daftar aksi
  */
@@ -58,35 +58,20 @@ function aik_restore(PDO $db): array {
         $log[] = "CP AIK dibuat baru (id $cpId, urutan " . ($minUrut - 1) . ").";
     } else {
         $cpId = (int)$cp['id'];
-        $log[] = "CP AIK sudah ada (id $cpId) — sub-bidang/capaian yang hilang akan dilengkapi.";
+        $log[] = "CP AIK sudah ada (id $cpId) — sub-bidang yang hilang akan dilengkapi.";
     }
 
     $insSub = $db->prepare('INSERT INTO sub_cp (cp_id, urutan, nama) VALUES (?, ?, ?)');
-    $insCap = $db->prepare('INSERT INTO capaian (sub_cp_id, urutan, teks) VALUES (?, ?, ?)');
     $findSub = $db->prepare('SELECT id FROM sub_cp WHERE cp_id = ? AND nama = ?');
-    $findCap = $db->prepare('SELECT 1 FROM capaian WHERE sub_cp_id = ? AND teks = ?');
 
     $urutSub = 0;
-    foreach ($seed as $subNama => $caps) {
+    foreach (array_keys($seed) as $subNama) {
         $urutSub++;
         $findSub->execute([$cpId, $subNama]);
         $sub = $findSub->fetch();
         if (!$sub) {
             $insSub->execute([$cpId, $urutSub, $subNama]);
-            $subId = (int)$db->lastInsertId();
             $log[] = "Sub-bidang \"$subNama\" ditambahkan.";
-        } else {
-            $subId = (int)$sub['id'];
-        }
-
-        $urutCap = (int)$db->query('SELECT COALESCE(MAX(urutan), 0) u FROM capaian WHERE sub_cp_id = ' . $subId)->fetch()['u'];
-        foreach ($caps as $teks) {
-            $findCap->execute([$subId, $teks]);
-            if (!$findCap->fetch()) {
-                $urutCap++;
-                $insCap->execute([$subId, $urutCap, $teks]);
-                $log[] = "Capaian \"$teks\" ditambahkan.";
-            }
         }
     }
 
@@ -142,7 +127,7 @@ $cps = $st->fetchAll();
     <h1 style="font-size:20px; color:#0b3821; margin:0 0 6px;">Pulihkan CP AIK</h1>
     <p style="color:#556; font-size:14px; margin:0 0 16px;">
         Tool darurat: mengembalikan CP <strong>AL ISLAM, KE'AISYIYAHAN DAN KEMUHAMMADIYAHAN (AIK)</strong>
-        beserta 4 sub-bidang dan 17 capaian detail yang terhapus dari menu Data Capaian.
+        beserta 4 sub-bidang yang terhapus dari menu Data Capaian.
         Aman dijalankan berulang (idempoten) — baris yang sudah ada tidak diubah.
     </p>
 
@@ -175,8 +160,9 @@ $cps = $st->fetchAll();
     </form>
 
     <p style="margin-top:18px; font-size:12.5px; color:#8a949b;">
-        Catatan: skor penilaian &amp; foto kegiatan lama CP AIK ikut terhapus permanen saat CP dihapus
-        (tidak bisa dikembalikan tanpa file backup) — silakan isi ulang lewat menu Penilaian bila perlu.
+        Catatan: centang penilaian &amp; foto kegiatan lama CP AIK ikut terhapus permanen saat CP dihapus
+        (tidak bisa dikembalikan tanpa file backup) — isi ulang deskripsi BB/MB/BSH/BSB lewat menu Data Capaian,
+        lalu centang lagi lewat menu Penilaian.
         <strong>Hapus file restore_aik.php dari hosting setelah selesai.</strong>
     </p>
 </div>

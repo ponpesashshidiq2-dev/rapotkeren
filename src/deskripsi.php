@@ -1,14 +1,14 @@
 <?php
-// Generator teks deskripsi raport dari skor capaian (1-4).
+// Generator teks deskripsi raport dari deskripsi tercentang (level BB/MB/BSH/BSB).
 
-function skorPhrase(int $s): string {
-    $map = [
-        1 => 'belum berkembang dalam',
-        2 => 'mulai berkembang dalam',
-        3 => 'berkembang sesuai harapan dalam',
-        4 => 'berkembang sangat baik dalam',
+/** Level deskripsi capaian → label lengkap. */
+function capaianLevels(): array {
+    return [
+        'BB'  => 'Belum Berkembang',
+        'MB'  => 'Mulai Berkembang',
+        'BSH' => 'Berkembang Sesuai Harapan',
+        'BSB' => 'Berkembang Sangat Baik',
     ];
-    return $map[$s] ?? '';
 }
 
 function joinKalimat(array $arr): string {
@@ -19,33 +19,22 @@ function joinKalimat(array $arr): string {
 }
 
 /**
- * Susun deskripsi dari skor per capaian detail.
- * $skors = [capaian_id => 1..4]
- * Hasil: "berkembang sangat baik dalam berbagi, menunggu giliran, ..."
+ * Susun teks raport dari deskripsi yang dicentang pada satu sub-bidang.
+ * $centang = [deskripsi_id => true] (dari tabel penilaian_centang)
+ * Urutan: BB → MB → BSH → BSB, lalu urutan input.
+ * Hasil: "sudah bisa berbagi dengan teman, dan menunggu giliran dengan sabar"
  * (nama anak ditambahkan pemanggil: "Ananda X " . hasil)
  */
-function capaianSkorText(int $subId, array $skors, PDO $db): string {
-    $st = $db->prepare('SELECT id, teks FROM capaian WHERE sub_cp_id = ? ORDER BY urutan, id');
+function deskripsiCentangText(int $subId, array $centang, PDO $db): string {
+    if (!$centang) return '';
+    $st = $db->prepare("SELECT id, teks FROM capaian_deskripsi
+                        WHERE sub_cp_id = ?
+                        ORDER BY CASE level WHEN 'BB' THEN 0 WHEN 'MB' THEN 1
+                                             WHEN 'BSH' THEN 2 ELSE 3 END, urutan, id");
     $st->execute([$subId]);
-    $rated = [];
+    $picked = [];
     foreach ($st->fetchAll() as $r) {
-        $s = (int)($skors[(int)$r['id']] ?? 0);
-        if ($s >= 1 && $s <= 4) {
-            $rated[] = ['teks' => $r['teks'], 'skor' => $s];
-        }
+        if (isset($centang[(int)$r['id']])) $picked[] = $r['teks'];
     }
-    if (!$rated) return '';
-
-    // Semua skor sama → satu frasa predikat di depan daftar detail
-    $uniq = array_unique(array_column($rated, 'skor'));
-    if (count($uniq) === 1) {
-        $p = skorPhrase($rated[0]['skor']);
-        return $p . ' ' . joinKalimat(array_column($rated, 'teks'));
-    }
-    // Skor campur → frasa melekat pada tiap detail
-    $parts = [];
-    foreach ($rated as $r) {
-        $parts[] = skorPhrase($r['skor']) . ' ' . $r['teks'];
-    }
-    return joinKalimat($parts);
+    return joinKalimat($picked);
 }

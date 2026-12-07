@@ -44,17 +44,11 @@ if (!$qs) {
     ];
 }
 
-// skor capaian (1-4)
-$skors = [];
-$st = $db->prepare('SELECT capaian_id, skor FROM penilaian WHERE anak_id = ?');
+// Deskripsi tercentang (sistem kolom BB/MB/BSH/BSB)
+$centang = [];
+$st = $db->prepare('SELECT deskripsi_id FROM penilaian_centang WHERE anak_id = ?');
 $st->execute([$anakId]);
-foreach ($st->fetchAll() as $r) $skors[(int)$r['capaian_id']] = (int)$r['skor'];
-
-// manual deskripsi override
-$manual = [];
-$st = $db->prepare('SELECT sub_cp_id, teks FROM deskripsi WHERE anak_id = ?');
-$st->execute([$anakId]);
-foreach ($st->fetchAll() as $r) $manual[(int)$r['sub_cp_id']] = $r['teks'];
+foreach ($st->fetchAll() as $r) $centang[(int)$r['deskripsi_id']] = true;
 
 $panggilan = $anak['nama_panggilan'] ?: $anak['nama_lengkap'];
 
@@ -336,9 +330,8 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             foreach ($pInfo['subs'] as $sub):
                 $color++;
                 $pink = ($color % 2 === 1);
-                $auto = capaianSkorText((int)$sub['id'], $skors, $db);
-                $text = trim($manual[(int)$sub['id']] ?? '');
-                if ($text === '' && $auto !== '') $text = 'Ananda ' . $panggilan . ' ' . $auto . '.';
+                $body = deskripsiCentangText((int)$sub['id'], $centang, $db);
+                $text = $body !== '' ? 'Ananda ' . $panggilan . ' ' . $body . '.' : '';
             ?>
             <div class="block <?= $pink ? 'block-pink' : 'block-blue' ?>">
                 <div class="block-head"><?= e($sub['nama']) ?></div>
@@ -346,7 +339,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
                     <?php if ($text): ?>
                         <?= e($text) ?>
                     <?php else: ?>
-                        <span class="muted-print">Belum ada skor capaian untuk sub-bidang ini.</span>
+                        <span class="muted-print">Belum ada deskripsi yang dicentang untuk sub-bidang ini.</span>
                     <?php endif; ?>
                 </div>
             </div>

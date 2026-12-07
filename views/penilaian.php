@@ -9,7 +9,7 @@ $st = $db->prepare('SELECT id, nama_lengkap, nama_panggilan, kelompok FROM anak 
 $st->execute($scope['params']);
 $anakList = $st->fetchAll();
 
-// ---- Simpan skor 1-4 ----
+// ---- Simpan centang deskripsi (bebas, boleh banyak) ----
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $anakId) {
     $act = $_POST['act'] ?? 'simpan';
 
@@ -19,62 +19,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $anakId) {
             redirect('index.php?route=penilaian&anak_id=' . $anakId);
         }
 
-        $skor = $_POST['skor'] ?? []; // capaian_id => 1..4
-        $dbs = $_POST['deskripsi'] ?? [];
+        $posted = $_POST['centang'] ?? []; // deskripsi_id => '1'
 
-        // Ambil data lama untuk riwayat
-        $oldSkor = [];
-        $stOld = $db->prepare('SELECT capaian_id, skor FROM penilaian WHERE anak_id = ?');
+        $old = [];
+        $stOld = $db->prepare('SELECT deskripsi_id FROM penilaian_centang WHERE anak_id = ?');
         $stOld->execute([$anakId]);
-        foreach ($stOld->fetchAll() as $r) $oldSkor[(int)$r['capaian_id']] = (int)$r['skor'];
-        $oldDesc = [];
-        $stOld = $db->prepare('SELECT sub_cp_id, teks FROM deskripsi WHERE anak_id = ?');
-        $stOld->execute([$anakId]);
-        foreach ($stOld->fetchAll() as $r) $oldDesc[(int)$r['sub_cp_id']] = $r['teks'];
+        foreach ($stOld->fetchAll() as $r) $old[(int)$r['deskripsi_id']] = true;
+
+        $new = [];
+        foreach ($posted as $id => $v) {
+            $id = (int)$id;
+            if ($id > 0) $new[$id] = true;
+        }
 
         $db->beginTransaction();
-        $db->prepare('DELETE FROM penilaian WHERE anak_id = ?')->execute([$anakId]);
-        $ins = $db->prepare('INSERT OR REPLACE INTO penilaian (anak_id, capaian_id, skor) VALUES (?, ?, ?)');
-        foreach ($skor as $cid => $s) {
-            $s = (int)$s;
-            if ($s >= 1 && $s <= 4) $ins->execute([$anakId, (int)$cid, $s]);
-        }
-
-        // Deskripsi manual (override) per sub_cp
-        $db->prepare('DELETE FROM deskripsi WHERE anak_id = ?')->execute([$anakId]);
-        $insD = $db->prepare('INSERT INTO deskripsi (anak_id, sub_cp_id, teks) VALUES (?, ?, ?)');
-        foreach ($dbs as $subId => $teks) {
-            $teks = trim($teks);
-            if ($teks !== '') $insD->execute([$anakId, (int)$subId, $teks]);
-        }
+        $db->prepare('DELETE FROM penilaian_centang WHERE anak_id = ?')->execute([$anakId]);
+        $ins = $db->prepare('INSERT INTO penilaian_centang (anak_id, deskripsi_id) VALUES (?, ?)');
+        foreach (array_keys($new) as $id) $ins->execute([$anakId, $id]);
         $db->commit();
 
-        // Ringkasan revisi (maks beberapa baris)
-        $teksCap = [];
-        $stT = $db->query('SELECT id, teks FROM capaian');
-        foreach ($stT->fetchAll() as $c) $teksCap[(int)$c['id']] = $c['teks'];
+        // Ringkasan riwayat perubahan
+        $teksMap = [];
+        foreach ($db->query('SELECT id, teks FROM capaian_deskripsi') as $r) $teksMap[(int)$r['id']] = $r['teks'];
+        $added = array_keys(array_diff_key($new, $old));
+        $removed = array_keys(array_diff_key($old, $new));
         $parts = [];
-        foreach ($skor as $cid => $s) {
-            $s = (int)$s;
-            if ($s < 1 || $s > 4) continue;
-            $old = $oldSkor[(int)$cid] ?? 0;
-            if ($old !== $s) {
-                $parts[] = authz_trunc($teksCap[(int)$cid] ?? ('capaian #' . $cid), 35) . ': ' .
-                           ($old ?: '—') . ' → ' . $s;
-            }
+        foreach (array_slice($added, 0, 4) as $id) {
+            $parts[] = '+ ' . authz_trunc($teksMap[$id] ?? ('deskripsi #' . $id), 35);
         }
-        $newDesc = [];
-        foreach ($dbs as $subId => $teks) if (trim($teks) !== '') $newDesc[(int)$subId] = trim($teks);
-        $nDesc = 0;
-        foreach ($newDesc as $sid => $t) if (($oldDesc[$sid] ?? '') !== $t) $nDesc++;
-        foreach ($oldDesc as $sid => $t) if (!isset($newDesc[$sid]) && $t !== '') $nDesc++;
-        $ringkasan = [];
-        if ($parts) $ringkasan[] = 'skor: ' . implode(', ', array_slice($parts, 0, 6)) .
-                                   (count($parts) > 6 ? ' +' . (count($parts) - 6) . ' lagi' : '');
-        if ($nDesc) $ringkasan[] = "$nDesc deskripsi diubah";
-        logRevisi($db, $anakId, 'penilaian', (string)$anakId, 'ubah', implode('; ', $ringkasan));
+        foreach (array_slice($removed, 0, 4) as $id) {
+            $parts[] = '- ' . authz_trunc($teksMap[$id] ?? ('deskripsi #' . $id), 35);
+        }
+        $sisa = (count($added) - min(4, count($added))) + (count($removed) - min(4, count($removed)));
+        if ($sisa > 0) $parts[] = '+' . $sisa . ' lagi';
+        $ringkasan = $parts ? 'centang: ' . implode(', ', $parts) : '';
+        logRevisi($db, $anakId, 'penilaian', (string)$anakId, 'ubah', $ringkasan ?: 'Penilaian disimpan tanpa perubahan');
 
-        flash('Penilaian disimpan. Deskripsi diperbarui otomatis.');
+        flash('Penilaian disimpan. Deskripsi tercentang akan masuk raport.');
         redirect('index.php?route=penilaian&anak_id=' . $anakId);
     }
 }
@@ -120,15 +101,10 @@ page_header('Penilaian Anak', 'penilaian');
     <div class="panel muted">Belum ada data anak. Tambahkan lewat menu <a href="index.php?route=anak">Data Anak</a>.</div>
 <?php elseif ($anakId): ?>
 <?php
-$skors = [];
-$st = $db->prepare('SELECT capaian_id, skor FROM penilaian WHERE anak_id = ?');
+$centang = [];
+$st = $db->prepare('SELECT deskripsi_id FROM penilaian_centang WHERE anak_id = ?');
 $st->execute([$anakId]);
-foreach ($st->fetchAll() as $r) $skors[(int)$r['capaian_id']] = (int)$r['skor'];
-
-$manual = [];
-$st = $db->prepare('SELECT sub_cp_id, teks FROM deskripsi WHERE anak_id = ?');
-$st->execute([$anakId]);
-foreach ($st->fetchAll() as $r) $manual[(int)$r['sub_cp_id']] = $r['teks'];
+foreach ($st->fetchAll() as $r) $centang[(int)$r['deskripsi_id']] = true;
 
 $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
 // Sembunyikan CP AIK bila diaktifkan di Profil
@@ -143,6 +119,12 @@ $splitIds = [];
 foreach ($cps as $c) {
     $n = strtolower($c['nama']);
     $splitIds[(int)$c['id']] = (strpos($n, 'jati diri') !== false) || (strpos($n, 'literasi') !== false);
+}
+
+// Ambil semua deskripsi capaian sekali, kelompokkan per sub-bidang
+$descPerSub = [];
+foreach ($db->query('SELECT * FROM capaian_deskripsi ORDER BY urutan, id') as $d) {
+    $descPerSub[(int)$d['sub_cp_id']][] = $d;
 }
 ?>
 <div class="panel">
@@ -161,11 +143,11 @@ foreach ($cps as $c) {
         <div class="alert alert-error">Anda hanya punya akses <strong>lihat saja</strong> untuk anak ini — data tidak bisa diubah.</div>
     <?php endif; ?>
 
-    <div class="skor-legend">
-        <span><b>1</b> Belum berkembang dalam</span>
-        <span><b>2</b> Mulai berkembang dalam</span>
-        <span><b>3</b> Berkembang sesuai harapan dalam</span>
-        <span><b>4</b> Berkembang sangat baik dalam</span>
+    <div class="level-legend">
+        <?php foreach (capaianLevels() as $lvl => $label): ?>
+        <span><b class="cap-lvl-<?= e($lvl) ?>"><?= e($lvl) ?></b> <?= e($label) ?></span>
+        <?php endforeach; ?>
+        <span class="legend-note">Centang deskripsi yang berlaku — yang tercentang masuk raport, sisanya tidak.</span>
     </div>
 
     <form method="post">
@@ -188,45 +170,33 @@ foreach ($cps as $c) {
             $subs->execute([$cp['id']]);
             $subs = $subs->fetchAll();
             ?>
-            <?php foreach ($subs as $sub): ?>
+            <?php foreach ($subs as $sub): $descs = $descPerSub[(int)$sub['id']] ?? []; ?>
             <div class="sub-block">
                 <div class="sub-head"><strong><?= e($sub['nama']) ?></strong></div>
-                <?php
-                $caps = $db->prepare('SELECT * FROM capaian WHERE sub_cp_id = ? ORDER BY urutan, id');
-                $caps->execute([$sub['id']]);
-                $caps = $caps->fetchAll();
-                ?>
-                <?php if ($caps): ?>
-                <div class="skor-list">
-                    <?php foreach ($caps as $c): $cid = (int)$c['id']; $cur = $skors[$cid] ?? 0; ?>
-                    <div class="skor-row">
-                        <span class="skor-teks"><?= e($c['teks']) ?></span>
-                        <span class="skor-opts" role="radiogroup" aria-label="<?= e($c['teks']) ?>">
-                            <?php for ($v = 1; $v <= 4; $v++): ?>
-                            <label class="skor-opt skor-<?= $v ?> <?= $cur === $v ? 'on' : '' ?>">
-                                <input type="radio" name="skor[<?= $cid ?>]" value="<?= $v ?>" <?= $cur === $v ? 'checked' : '' ?> <?= $canEdit ? '' : 'disabled' ?>>
-                                <?= $v ?>
-                            </label>
-                            <?php endfor; ?>
-                        </span>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <?php else: ?>
-                <p class="muted">Belum ada capaian detail — tambahkan di menu Data Capaian.</p>
-                <?php endif; ?>
 
-                <?php $auto = capaianSkorText((int)$sub['id'], $skors, $db); ?>
-                <div class="deskripsi-box">
-                    <div class="deskripsi-head">
-                        <label>Deskripsi (otomatis dari skor — bisa diedit manual):</label>
-                        <span class="muted auto-hint">Saran: <em><?= $auto ? e('Ananda ' . $panggilan . ' ' . $auto . '.') : '(belum ada skor)' ?></em>
-                            <?php if ($canEdit): ?><button type="button" class="btn-link" onclick="isiOtomatis(this)">pakai</button><?php endif; ?>
-                        </span>
-                    </div>
-                    <textarea name="deskripsi[<?= (int)$sub['id'] ?>]" rows="2" <?= $canEdit ? '' : 'disabled' ?>
-                        placeholder="Otomatis terisi dari skor 1-4..."><?= e($manual[(int)$sub['id']] ?? '') ?></textarea>
-                </div>
+                <?php if ($descs): ?>
+                    <?php
+                    $byLevel = [];
+                    foreach ($descs as $d) $byLevel[$d['level']][] = $d;
+                    ?>
+                    <?php foreach (capaianLevels() as $lvl => $label): ?>
+                        <?php if (empty($byLevel[$lvl])) continue; ?>
+                        <div class="centang-group-head">
+                            <span class="cap-lvl-badge cap-lvl-<?= e($lvl) ?>"><?= e($lvl) ?></span>
+                            <?= e($label) ?>
+                        </div>
+                        <div class="centang-list">
+                            <?php foreach ($byLevel[$lvl] as $d): $did = (int)$d['id']; $on = isset($centang[$did]); ?>
+                            <label class="centang-row <?= $on ? 'on' : '' ?>">
+                                <input type="checkbox" name="centang[<?= $did ?>]" value="1" <?= $on ? 'checked' : '' ?> <?= $canEdit ? '' : 'disabled' ?>>
+                                <span><?= e($d['teks']) ?></span>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="muted">Belum ada deskripsi — tambahkan di menu Data Capaian.</p>
+                <?php endif; ?>
             </div>
             <?php endforeach; ?>
         </div>
@@ -241,7 +211,7 @@ foreach ($cps as $c) {
     </form>
 </div>
 
-<!-- Preview deskripsi semua CP -->
+<!-- Preview teks raport semua CP -->
 <div class="panel">
     <h2>Preview Deskripsi untuk Cetak</h2>
     <?php foreach ($cps as $cp): ?>
@@ -254,13 +224,12 @@ foreach ($cps as $c) {
             <strong style="color:var(--hijau-botol);"><?= e($cp['nama']) ?></strong>
             <?php foreach ($subs as $sub): ?>
                 <?php
-                $auto = capaianSkorText((int)$sub['id'], $skors, $db);
-                $text = trim($manual[(int)$sub['id']] ?? '');
-                if ($text === '' && $auto !== '') $text = 'Ananda ' . $panggilan . ' ' . $auto . '.';
+                $body = deskripsiCentangText((int)$sub['id'], $centang, $db);
+                $text = $body !== '' ? 'Ananda ' . $panggilan . ' ' . $body . '.' : '';
                 ?>
                 <div class="preview-item">
                     <strong><?= e($sub['nama']) ?></strong>
-                    <p><?= $text ? e($text) : '<span class="muted">— belum ada skor —</span>' ?></p>
+                    <p><?= $text ? e($text) : '<span class="muted">— belum ada deskripsi tercentang —</span>' ?></p>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -268,15 +237,9 @@ foreach ($cps as $c) {
 </div>
 
 <script>
-function isiOtomatis(btn) {
-    var box = btn.closest('.deskripsi-box');
-    var saran = box.querySelector('.auto-hint em').textContent;
-    if (saran && saran.indexOf('(') !== 0) box.querySelector('textarea').value = saran;
-}
 document.addEventListener('change', function(e) {
-    if (e.target.matches('.skor-opt input')) {
-        e.target.closest('.skor-opts').querySelectorAll('.skor-opt').forEach(function(l) { l.classList.remove('on'); });
-        e.target.closest('.skor-opt').classList.add('on');
+    if (e.target.matches('.centang-row input')) {
+        e.target.closest('.centang-row').classList.toggle('on', e.target.checked);
     }
 });
 </script>

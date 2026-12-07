@@ -228,43 +228,30 @@ $db->exec("CREATE TABLE IF NOT EXISTS sub_cp (
     FOREIGN KEY (cp_id) REFERENCES cp(id) ON DELETE CASCADE
 )");
 
-$db->exec("CREATE TABLE IF NOT EXISTS capaian (
+// Deskripsi capaian per level (BB/MB/BSH/BSB) tiap sub-bidang — masuk raport bila dicentang
+$db->exec("CREATE TABLE IF NOT EXISTS capaian_deskripsi (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     sub_cp_id INTEGER NOT NULL,
+    level TEXT NOT NULL DEFAULT 'BB',
     urutan INTEGER DEFAULT 0,
     teks TEXT NOT NULL,
     FOREIGN KEY (sub_cp_id) REFERENCES sub_cp(id) ON DELETE CASCADE
 )");
 
-$db->exec("CREATE TABLE IF NOT EXISTS penilaian (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+// Penilaian: centang bebas deskripsi mana yang masuk raport anak
+$db->exec("CREATE TABLE IF NOT EXISTS penilaian_centang (
     anak_id INTEGER NOT NULL,
-    capaian_id INTEGER NOT NULL,
-    skor INTEGER DEFAULT 0,
-    UNIQUE(anak_id, capaian_id),
+    deskripsi_id INTEGER NOT NULL,
+    PRIMARY KEY (anak_id, deskripsi_id),
     FOREIGN KEY (anak_id) REFERENCES anak(id) ON DELETE CASCADE,
-    FOREIGN KEY (capaian_id) REFERENCES capaian(id) ON DELETE CASCADE
+    FOREIGN KEY (deskripsi_id) REFERENCES capaian_deskripsi(id) ON DELETE CASCADE
 )");
 
-// Migrasi: tambah kolom skor (1-4) bila belum ada
-$hasSkor = false;
-foreach ($db->query('PRAGMA table_info(penilaian)') as $c) {
-    if ($c['name'] === 'skor') { $hasSkor = true; break; }
-}
-if (!$hasSkor) {
-    $db->exec('ALTER TABLE penilaian ADD COLUMN skor INTEGER DEFAULT 0');
-    // Baris lama (centang lama) dianggap "berkembang sesuai harapan" (3)
-    $db->exec('UPDATE penilaian SET skor = 3 WHERE skor = 0 OR skor IS NULL');
-}
-
-$db->exec("CREATE TABLE IF NOT EXISTS deskripsi (
-    anak_id INTEGER NOT NULL,
-    sub_cp_id INTEGER NOT NULL,
-    teks TEXT DEFAULT '',
-    PRIMARY KEY (anak_id, sub_cp_id),
-    FOREIGN KEY (anak_id) REFERENCES anak(id) ON DELETE CASCADE,
-    FOREIGN KEY (sub_cp_id) REFERENCES sub_cp(id) ON DELETE CASCADE
-)");
+// ---- Migrasi total: sistem skor 1-4 + indikator capaian lama diganti
+//      kolom deskripsi BB/MB/BSH/BSB + centang (data lama direset, isi ulang lewat menu Penilaian) ----
+$db->exec('DROP TABLE IF EXISTS penilaian');
+$db->exec('DROP TABLE IF EXISTS deskripsi');
+$db->exec('DROP TABLE IF EXISTS capaian');
 
 $db->exec("CREATE TABLE IF NOT EXISTS foto (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -371,152 +358,44 @@ $db->exec("INSERT INTO profil (user_id)
 
 $cnt = (int)$db->query('SELECT COUNT(*) c FROM cp')->fetch()['c'];
 if ($cnt === 0) {
+    // Struktur CP + sub-bidang; deskripsi BB/MB/BSH/BSB diisi guru lewat menu Data Capaian
     $cps = [
         ['AL ISLAM, KE\'AISYIYAHAN DAN KEMUHAMMADIYAHAN (AIK)', [
-            'Al-Qur\'an dan Ibadah' => [
-                'bersikap jujur dan amanah',
-                'saling tolong menolong',
-                'peduli terhadap sesama',
-                'menjaga kebersihan lingkungan',
-                'berperilaku santun',
-            ],
-            'Keimanan dan akhlak' => [
-                'mengenal ciptaan Allah',
-                'bersyukur atas nikmat',
-                'menunjukkan sikap saling menghormati',
-                'menjaga tutur kata',
-            ],
-            'Pengenalan nilai KeMuhammadiyahan' => [
-                'mengenal lambang Muhammadiyah',
-                'menyanyi lagu Kemuhammadiyahan',
-                'mengenal tokoh Muhammadiyah',
-                'mengetahui semangat amal usaha Muhammadiyah',
-            ],
-            'Keterampilan hidup dasar' => [
-                'mengikuti kegiatan sehari-hari',
-                'menyiapkan alat belajar sendiri',
-                'menyimpan barang dengan rapi',
-                'mengikuti aturan kegiatan',
-            ],
+            'Al-Qur\'an dan Ibadah',
+            'Keimanan dan akhlak',
+            'Pengenalan nilai KeMuhammadiyahan',
+            'Keterampilan hidup dasar',
         ]],
         ['Nilai Agama dan Budi Pekerti', [
-            'Pembiasaan ibadah dan doa' => [
-                'berdoa sebelum dan sesudah kegiatan',
-                'mengikuti ibadah sesuai keyakinan',
-                'mengucapkan syukur',
-                'menghafal doa harian',
-                'menunjukkan sikap tertib saat beribadah',
-            ],
-            'Perilaku baik dan kepedulian' => [
-                'berkata jujur',
-                'menggunakan kata-kata santun',
-                'mengucapkan terima kasih dan maaf',
-                'menghargai guru dan teman',
-                'berbagi alat bermain',
-                'membantu teman',
-                'menjaga barang bersama',
-            ],
+            'Pembiasaan ibadah dan doa',
+            'Perilaku baik dan kepedulian',
         ]],
         ['Jati Diri', [
-            'Identitas diri dan percaya diri' => [
-                'menyebutkan nama',
-                'mengenali ciri diri',
-                'menyampaikan pilihan',
-                'menunjukkan rasa percaya diri',
-                'berani mencoba pengalaman baru',
-                'menyampaikan pendapat',
-            ],
-            'Kemandirian dan tanggung jawab' => [
-                'menyimpan tas dan sepatu',
-                'mencuci tangan',
-                'menggunakan perlengkapan pribadi',
-                'makan sendiri',
-                'merapikan alat bermain',
-                'merapikan tempat duduk',
-            ],
-            'Emosional' => [
-                'berbagi',
-                'menunggu giliran',
-                'mengendalikan amarah',
-                'sabar menunggu',
-                'menunjukkan emosi dengan tepat',
-                'memaafkan teman',
-            ],
-            'Hubungan sosial' => [
-                'bermain bersama teman',
-                'bekerja sama dalam kelompok',
-                'menyapa guru dan teman',
-                'mengajak teman bermain',
-                'mendengarkan teman berbicara',
-                'menyelesaikan perbedaan dengan damai',
-            ],
-            'Kesehatan dan keselamatan diri' => [
-                'mencuci tangan sebelum makan',
-                'menggosok gigi',
-                'menyeka tangan setelah toilet',
-                'menyeberang dengan hati-hati',
-                'menjaga jarak saat berlari',
-                'memberi tahu guru jika merasa tidak enak badan',
-            ],
+            'Identitas diri dan percaya diri',
+            'Kemandirian dan tanggung jawab',
+            'Emosional',
+            'Hubungan sosial',
+            'Kesehatan dan keselamatan diri',
         ]],
         ['Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', [
-            'Literasi dan komunikasi' => [
-                'menyimak cerita',
-                'melihat buku bergambar',
-                'bercakap-cakap',
-                'menyampaikan pengalaman',
-                'menjawab pertanyaan sederhana',
-                'menyebutkan tokoh atau benda yang dilihat',
-                'mengungkapkan gagasan melalui gambar dan coretan',
-            ],
-            'Matematika awal' => [
-                'menghitung benda',
-                'membandingkan banyak-sedikit',
-                'membandingkan besar-kecil',
-                'mengenali bentuk dan warna',
-                'mengelompokkan benda',
-                'melanjutkan pola sederhana',
-            ],
-            'Sains dan penjelajahan' => [
-                'mengamati benda di sekitar',
-                'mencoba percobaan sederhana',
-                'mengelompokkan benda berdasarkan ciri',
-                'menyampaikan hasil pengamatan',
-                'bertanya tentang fenomena alam',
-            ],
-            'Teknologi dan rekayasa' => [
-                'mengenal alat sederhana',
-                'membangun konstruksi sederhana',
-                'memecahkan masalah dengan alat',
-                'bekerja sama dalam proyek kecil',
-            ],
-            'Seni dan kreativitas' => [
-                'menyanyi dengan tepat',
-                'bergerak mengikuti irama',
-                'mewarnai dan menggambar',
-                'bermain peran',
-                'membuat karya dari bahan sederhana',
-            ],
+            'Literasi dan komunikasi',
+            'Matematika awal',
+            'Sains dan penjelajahan',
+            'Teknologi dan rekayasa',
+            'Seni dan kreativitas',
         ]],
     ];
     $insCp = $db->prepare('INSERT INTO cp (urutan, nama) VALUES (?, ?)');
     $insSub = $db->prepare('INSERT INTO sub_cp (cp_id, urutan, nama) VALUES (?, ?, ?)');
-    $insCap = $db->prepare('INSERT INTO capaian (sub_cp_id, urutan, teks) VALUES (?, ?, ?)');
     $u = 0;
     foreach ($cps as [$cpNama, $subs]) {
         $u++;
         $insCp->execute([$u, $cpNama]);
         $cpId = (int)$db->lastInsertId();
         $su = 0;
-        foreach ($subs as $subNama => $caps) {
+        foreach ($subs as $subNama) {
             $su++;
             $insSub->execute([$cpId, $su, $subNama]);
-            $subId = (int)$db->lastInsertId();
-            $cu = 0;
-            foreach ($caps as $cap) {
-                $cu++;
-                $insCap->execute([$subId, $cu, $cap]);
-            }
         }
     }
 }
