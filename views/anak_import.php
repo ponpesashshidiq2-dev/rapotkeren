@@ -136,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['file']['name'])) {
                 $data = [];
                 foreach ($map as $col => $field) {
                     $val = trim((string)($line[$col] ?? ''));
-                    if ($field === 'tanggal_lahir') $val = xlsx_serial_to_date($val);
+                    if ($field === 'tanggal_lahir') $val = normalizeTanggal($val);
                     if ($field === 'jenis_kelamin' && $val !== '') {
                         $lv = strtolower($val);
                         if (in_array($lv, ['l', 'laki-laki', 'lk', 'male'], true)) $val = 'Laki-laki';

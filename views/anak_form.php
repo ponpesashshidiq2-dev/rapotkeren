@@ -38,6 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $data = ['foto' => $foto];
     foreach ($fields as $f) $data[$f] = trim($_POST[$f] ?? '');
+    // Tanggal lahir: normalisasi ke Y-m-d; bila kosong/tidak terbaca, pertahankan nilai lama
+    // agar data hasil import tidak hilang saat form diedit.
+    $data['tanggal_lahir'] = normalizeTanggal($data['tanggal_lahir'])
+        ?: (normalizeTanggal($row['tanggal_lahir'] ?? '') ?: trim($row['tanggal_lahir'] ?? ''));
 
     if ($id) {
         $sql = 'UPDATE anak SET foto=?, ' . implode(', ', array_map(fn($f) => "$f=?", $fields)) . ' WHERE id=?';
@@ -134,7 +138,7 @@ function field($label, $name, $value, $type = 'text', $extra = '') {
             </div>
             <div class="form-group">
                 <label>Tanggal Lahir</label>
-                <input type="date" name="tanggal_lahir" value="<?= e($row['tanggal_lahir'] ?? '') ?>">
+                <input type="date" name="tanggal_lahir" value="<?= e(normalizeTanggal($row['tanggal_lahir'] ?? '')) ?>">
             </div>
             <div class="form-group">
                 <label>Jenis Kelamin</label>

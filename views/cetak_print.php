@@ -15,6 +15,8 @@ if (anakAccess($db, $anakId) === null) {
     flash('Anda tidak punya akses mencetak raport anak ini.', 'error');
     redirect('index.php?route=cetak');
 }
+// Tanggal lahir hasil import dinormalkan agar tampil & usia terhitung benar
+$anak['tanggal_lahir'] = normalizeTanggal($anak['tanggal_lahir'] ?? '') ?: ($anak['tanggal_lahir'] ?? '');
 
 $profil = getProfil($db);
 $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
@@ -230,6 +232,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             $rows = [
                 'Nama ayah' => $anak['nama_ayah'] ?: '-',
                 'Pekerjaan ayah' => $anak['pekerjaan_ayah'] ?: '-',
+                'Nama ibu' => $anak['nama_ibu'] ?: '-',
                 'Nama wali (jika ada)' => $anak['nama_wali'] ?: '-',
             ];
             foreach ($rows as $label => $val): ?>

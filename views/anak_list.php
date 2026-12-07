@@ -84,7 +84,7 @@ $rows = $st->fetchAll();
                 <?php endif; ?>
             </td>
             <td><span style="display:inline-block; padding:2px 8px; border-radius:6px; background:var(--hijau-soft); color:var(--hijau-botol); font-size:12.5px; font-weight:600;"><?= e($r['kelompok'] ?: '-') ?></span></td>
-            <td style="color:var(--text-secondary);"><?= e($r['tempat_lahir'] ? ($r['tempat_lahir'] . ', ' . $r['tanggal_lahir']) : '-') ?></td>
+            <td style="color:var(--text-secondary);"><?= e($r['tempat_lahir'] ? ($r['tempat_lahir'] . ', ' . (normalizeTanggal($r['tanggal_lahir']) ?: $r['tanggal_lahir'])) : '-') ?></td>
             <td style="font-size:12.5px;">
                 <?php if ($isOwnerUser): ?>
                     <span class="badge badge-green">Milik saya</span>

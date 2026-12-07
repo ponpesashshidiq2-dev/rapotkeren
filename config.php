@@ -20,6 +20,85 @@ function e($s) {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Normalisasi nilai tanggal ke format Y-m-d agar selalu tampil terisi pada
+ * <input type="date"> dan konsisten disimpan. Mendukung serial Excel,
+ * Y-m-d (± waktu), d/m/Y | d-m-Y | d.m.Y, m/d/Y, serta tanggal berbahasa
+ * ("15 Maret 2021", "Maret 15, 2021", "15-Dec-15").
+ * @return string 'Y-m-d' atau '' bila tidak dikenali.
+ */
+function normalizeTanggal($val): string {
+    $s = trim((string)$val);
+    if ($s === '') return '';
+
+    // 8 digit: 20210315 → 2021-03-15
+    if (preg_match('/^(\d{4})(\d{2})(\d{2})$/', $s, $m)) {
+        return checkdate((int)$m[2], (int)$m[3], (int)$m[1])
+            ? sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]) : '';
+    }
+
+    // Serial Excel (mis. 44271 → 2021-03-15)
+    if (preg_match('/^\d+(\.\d+)?$/', $s)) {
+        $n = (float)$s;
+        if ($n >= 20000 && $n <= 60000) {
+            return gmdate('Y-m-d', (int)round(($n - 25569) * 86400));
+        }
+        return '';
+    }
+
+    // Y-m-d / Y/m/d / Y.m.d (boleh diikuti waktu)
+    if (preg_match('/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[ T].*)?$/', $s, $m)) {
+        return checkdate((int)$m[2], (int)$m[3], (int)$m[1])
+            ? sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]) : '';
+    }
+
+    // Tanggal berbahasa: "15 Maret 2021", "Maret 15, 2021", "15-Dec-15"
+    $bulan = [
+        'januari' => 1, 'january' => 1, 'jan' => 1,
+        'februari' => 2, 'february' => 2, 'feb' => 2,
+        'maret' => 3, 'march' => 3, 'mar' => 3,
+        'april' => 4, 'apr' => 4,
+        'mei' => 5, 'may' => 5,
+        'juni' => 6, 'june' => 6, 'jun' => 6,
+        'juli' => 7, 'july' => 7, 'jul' => 7,
+        'agustus' => 8, 'agustus' => 8, 'august' => 8, 'aug' => 8,
+        'september' => 9, 'september' => 9, 'sep' => 9, 'sept' => 9,
+        'oktober' => 10, 'october' => 10, 'okt' => 10, 'oct' => 10,
+        'november' => 11, 'nov' => 11,
+        'desember' => 12, 'december' => 12, 'des' => 12, 'dec' => 12,
+    ];
+    $low = strtolower($s);
+    if (preg_match('/^(\d{1,2})[\s\-\/.]+([a-z]+)[\s\-\/.]+(\d{2,4})$/', $low, $m) && isset($bulan[$m[2]])) {
+        $y = (int)$m[3];
+        if ($y < 100) $y += $y > 30 ? 1900 : 2000;
+        if (checkdate($bulan[$m[2]], (int)$m[1], $y)) {
+            return sprintf('%04d-%02d-%02d', $y, $bulan[$m[2]], (int)$m[1]);
+        }
+        return '';
+    }
+    if (preg_match('/^([a-z]+)[\s\-\/.]+(\d{1,2}),?\s+(\d{2,4})$/', $low, $m) && isset($bulan[$m[1]])) {
+        $y = (int)$m[3];
+        if ($y < 100) $y += $y > 30 ? 1900 : 2000;
+        if (checkdate($bulan[$m[1]], (int)$m[2], $y)) {
+            return sprintf('%04d-%02d-%02d', $y, $bulan[$m[1]], (int)$m[2]);
+        }
+        return '';
+    }
+
+    // d/m/Y (gaya Indonesia) — bila bagian kedua > 12 berarti gaya AS m/d/Y
+    if (preg_match('/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[ T].*)?$/', $s, $m)) {
+        $d = (int)$m[1];
+        $mo = (int)$m[2];
+        $y = (int)$m[3];
+        if ($y < 100) $y += $y > 30 ? 1900 : 2000;
+        if ($mo > 12) { $t = $d; $d = $mo; $mo = $t; }
+        if (checkdate($mo, $d, $y)) return sprintf('%04d-%02d-%02d', $y, $mo, $d);
+        return '';
+    }
+
+    return '';
+}
+
 function redirect($url) {
     header('Location: ' . $url);
     exit;
