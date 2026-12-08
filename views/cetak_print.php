@@ -304,11 +304,15 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             <table class="meta">
                 <tr>
                     <td class="m-lbl">Nama Anak</td><td class="m-col">:</td><td class="m-val"><?= e($anak['nama_lengkap']) ?></td>
-                    <td class="m-lbl">Kelompok</td><td class="m-col">:</td><td class="m-val"><?= e($anak['kelompok'] ?: '-') ?></td>
+                    <td class="m-lbl">Usia</td><td class="m-col">:</td><td class="m-val"><?= e($profil['usia'] ?? '') ?: e(usia($anak['tanggal_lahir'], $profil['tanggal_raport'] ?? '')) ?></td>
                 </tr>
                 <tr>
-                    <td class="m-lbl">Usia</td><td class="m-col">:</td><td class="m-val"><?= e($profil['usia'] ?? '') ?: e(usia($anak['tanggal_lahir'], $profil['tanggal_raport'] ?? '')) ?></td>
-                    <td class="m-lbl">Tahun Ajaran</td><td class="m-col">:</td><td class="m-val"><?= e($profil['tahun_ajaran'] ?? '-') ?> (<?= e($profil['semester'] ?? '-') ?>)</td>
+                    <td class="m-lbl">NISN / NIS</td><td class="m-col">:</td><td class="m-val"><?= e($anak['nisn'] ?: '-') ?></td>
+                    <td class="m-lbl">Semester</td><td class="m-col">:</td><td class="m-val"><?= e($profil['semester'] ?? '-') ?></td>
+                </tr>
+                <tr>
+                    <td class="m-lbl">Kelompok</td><td class="m-col">:</td><td class="m-val"><?= e($anak['kelompok'] ?: '-') ?></td>
+                    <td class="m-lbl">Tahun Ajaran</td><td class="m-col">:</td><td class="m-val"><?= e($profil['tahun_ajaran'] ?? '-') ?></td>
                 </tr>
             </table>
             <?php endif; ?>
