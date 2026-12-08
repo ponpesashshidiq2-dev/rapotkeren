@@ -223,11 +223,11 @@ table.identitas .colon { width: 4mm; }
 }
 .foto-row { display: flex; gap: 5mm; justify-content: center; }
 .foto-cell {
-    width: 30mm; background: #f4fbf6; border: 1px solid #bce2cb;
+    width: 56mm; background: #f4fbf6; border: 1px solid #bce2cb;
     border-radius: 2mm; padding: 3mm;
 }
 .foto-img {
-    height: 50mm; background: #fff; border: 1px solid #cce5d6;
+    width: 50mm; height: 35mm; background: #fff; border: 1px solid #cce5d6;
     display: flex; align-items: center; justify-content: center; border-radius: 1.5mm;
     overflow: hidden;
 }
