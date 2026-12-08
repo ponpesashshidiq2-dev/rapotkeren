@@ -326,23 +326,26 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             <h1 class="cp-title">✿ <?= e(strtoupper($cp['nama'])) ?><?= e($pInfo['title_suffix'] ?? '') ?> ✿</h1>
 
             <?php
-            $color = 0;
+            $hasDesc = false;
             foreach ($pInfo['subs'] as $sub):
-                $color++;
-                $pink = ($color % 2 === 1);
-                $text = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan);
+                $t = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan);
+                if ($t !== '') { $hasDesc = true; break; }
+            endforeach;
             ?>
-            <div class="block <?= $pink ? 'block-pink' : 'block-blue' ?>">
-                <div class="block-head"><?= e($sub['nama']) ?></div>
-                <div class="block-body">
-                    <?php if ($text): ?>
-                        <?= e($text) ?>
-                    <?php else: ?>
-                        <span class="muted-print">Belum ada deskripsi yang dicentang untuk sub-bidang ini.</span>
-                    <?php endif; ?>
-                </div>
+            <?php if ($hasDesc): ?>
+            <div class="cp-desc">
+                <?php foreach ($pInfo['subs'] as $sub):
+                    $text = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan);
+                    if ($text === '') continue;
+                ?>
+                    <p><?= e($text) ?></p>
+                <?php endforeach; ?>
             </div>
-            <?php endforeach; ?>
+            <?php else: ?>
+            <div class="cp-desc">
+                <p><span class="muted-print">Belum ada deskripsi yang dicentang untuk CP ini.</span></p>
+            </div>
+            <?php endif; ?>
 
             <?php if (!empty($pInfo['show_foto'])): ?>
             <h3 class="doc-title">✿ DOKUMENTASI KEGIATAN ANAK ✿</h3>
