@@ -180,7 +180,7 @@ table.identitas .colon { width: 4mm; }
 /* Halaman CP */
 .meta { width: 100%; border-collapse: collapse; margin-bottom: 2mm; table-layout: fixed; }
 .meta td { font-size: 12.5px; padding: 1mm 0; font-weight: 700; color: #0b3821; vertical-align: top; }
-.meta .m-lbl { width: 34mm; white-space: nowrap; }
+.meta .m-lbl { width: 26mm; white-space: nowrap; }
 .meta .m-col { width: 5mm; padding-left: 1mm; }
 .meta .m-val { padding-left: 1.5mm; word-break: break-word; }
 .cp-title {
