@@ -467,7 +467,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
 // agar konten tidak pernah melebihi 1 halaman.
 (function () {
     var MM = 96 / 25.4;                 // px per mm (CSS)
-    var TARGET = 277 * MM - 2;          // tinggi maks page-inner (297mm - margin 1cm x2 = 277mm), sisa 2px jaga2
+    var TARGET = 297 * MM - 4;          // tinggi maks page-inner (A4 penuh, margin 0), sisa 4px jaga2
 
     function fitPages() {
         var pages = document.querySelectorAll('.page');

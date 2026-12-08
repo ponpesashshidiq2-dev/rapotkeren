@@ -1,4 +1,4 @@
-@page { size: A4; margin: 1cm; }
+@page { size: A4; margin: 0; }
 * {
     box-sizing: border-box;
     -webkit-print-color-adjust: exact !important;
@@ -338,14 +338,14 @@ table.growth-single td:nth-child(3) { padding-left: 6mm; }
     margin-top: 10mm; line-height: 1.6;
 }
 
-/* Saat cetak — margin kertas 1 cm (lihat @page di baris atas) */
+/* Saat cetak — tanpa margin kertas (@page margin 0) agar background mepet tepi */
 @media print {
     body { background: #fff; }
     .no-print { display: none !important; }
     .page { margin: 0; padding: 0 !important; box-shadow: none; width: auto; min-height: auto; page-break-after: always; }
     .page:last-child { page-break-after: auto; }
-    /* Konten mulai tepat 1 cm dari tepi kertas (margin @page, tanpa dobel padding .page) */
+    /* Konten tetap punya jarak dari tepi lewat padding .page-inner */
     .page-inner { min-height: auto !important; }
-    /* Biodata dijamin maksimal 1 lembar A4 (area cetak 297mm - 2cm = 277mm) */
-    .page-biodata { height: 277mm; max-height: 277mm; overflow: hidden; }
+    /* Biodata dijamin maksimal 1 lembar A4 (A4 penuh 297mm) */
+    .page-biodata { height: 297mm; max-height: 297mm; overflow: hidden; }
 }
