@@ -50,7 +50,7 @@ body {
     position: relative;
     min-height: 277mm;
     border: 3px solid #f3a8c6;
-    padding: 12mm 12mm 14mm;
+    padding: 10mm 12mm 14mm;
     background:
         linear-gradient(90deg, rgba(252,228,239,.9) 0 26px, rgba(255,255,255,0) 26px),
         linear-gradient(270deg, rgba(206,235,249,.9) 0 26px, rgba(255,255,255,0) 26px),
@@ -195,6 +195,7 @@ table.identitas .colon { width: 4mm; }
 .block-blue .block-head { background: #0b3821; }
 .block-body {
     padding: 3mm 4mm; font-size: 12.5px; line-height: 1.45; min-height: 0;
+    text-align: justify;
 }
 .block-pink .block-body { background: transparent; border: 1px solid #c2e0cf; border-top: 0; }
 .block-blue .block-body { background: transparent; border: 1px solid #c2e0cf; border-top: 0; }
