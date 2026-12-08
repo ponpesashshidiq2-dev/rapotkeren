@@ -22,10 +22,11 @@ function joinKalimat(array $arr): string {
  * Susun teks raport dari deskripsi yang dicentang pada satu sub-bidang.
  * $centang = [deskripsi_id => true] (dari tabel penilaian_centang)
  * Urutan: BB → MB → BSH → BSB, lalu urutan input.
- * Hasil: "sudah bisa berbagi dengan teman, dan menunggu giliran dengan sabar"
- * (nama anak ditambahkan pemanggil: "Ananda X " . hasil)
+ * Tiap deskripsi jadi kalimat terpisah diawali "Ananda"; hanya kalimat
+ * pertama yang mendapat nama anak ($panggilan).
+ * Hasil: "Ananda Budi mulai berbagi dengan teman. Ananda menunggu giliran dengan sabar."
  */
-function deskripsiCentangText(int $subId, array $centang, PDO $db): string {
+function deskripsiCentangText(int $subId, array $centang, PDO $db, string $panggilan = ''): string {
     if (!$centang) return '';
     $st = $db->prepare("SELECT id, teks FROM capaian_deskripsi
                         WHERE sub_cp_id = ?
@@ -34,7 +35,20 @@ function deskripsiCentangText(int $subId, array $centang, PDO $db): string {
     $st->execute([$subId]);
     $picked = [];
     foreach ($st->fetchAll() as $r) {
-        if (isset($centang[(int)$r['id']])) $picked[] = $r['teks'];
+        if (isset($centang[(int)$r['id']])) {
+            $teks = trim($r['teks']);
+            if ($teks === '') continue;
+            $teks = preg_replace('/^ananda\s+/i', '', $teks);
+            $teks = preg_replace('/\s*\.+$/', '', $teks);
+            $picked[] = $teks;
+        }
     }
-    return joinKalimat($picked);
+    if (!$picked) return '';
+    $out = [];
+    foreach ($picked as $i => $teks) {
+        $out[] = $i === 0
+            ? 'Ananda' . ($panggilan !== '' ? ' ' . $panggilan : '') . ' ' . $teks . '.'
+            : 'Ananda ' . $teks . '.';
+    }
+    return implode(' ', $out);
 }

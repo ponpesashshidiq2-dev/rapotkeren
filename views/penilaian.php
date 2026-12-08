@@ -224,8 +224,7 @@ foreach ($db->query('SELECT * FROM capaian_deskripsi ORDER BY urutan, id') as $d
             <strong style="color:var(--hijau-botol);"><?= e($cp['nama']) ?></strong>
             <?php foreach ($subs as $sub): ?>
                 <?php
-                $body = deskripsiCentangText((int)$sub['id'], $centang, $db);
-                $text = $body !== '' ? 'Ananda ' . $panggilan . ' ' . $body . '.' : '';
+                $text = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan);
                 ?>
                 <div class="preview-item">
                     <strong><?= e($sub['nama']) ?></strong>

@@ -330,8 +330,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             foreach ($pInfo['subs'] as $sub):
                 $color++;
                 $pink = ($color % 2 === 1);
-                $body = deskripsiCentangText((int)$sub['id'], $centang, $db);
-                $text = $body !== '' ? 'Ananda ' . $panggilan . ' ' . $body . '.' : '';
+                $text = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan);
             ?>
             <div class="block <?= $pink ? 'block-pink' : 'block-blue' ?>">
                 <div class="block-head"><?= e($sub['nama']) ?></div>
@@ -467,10 +466,12 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
 </body>
 <script>
 // Auto-scale: setiap lembar dipaksa pas 1 halaman A4.
-// Jika konten melebihi tinggi halaman, isi di-scale otomatis (transform) agar tidak meluber ke halaman berikutnya.
+// Jarak sudah dirapatkan via print.css; scale hanya cadangan dan dibatasi
+// minimum 0.85 agar ukuran huruf tidak terlalu mengecil.
 (function () {
     var MM = 96 / 25.4;                 // px per mm (CSS)
     var TARGET = 277 * MM - 2;          // tinggi maks page-inner (297mm - margin 1cm x2 = 277mm), sisa 2px jaga2
+    var MIN_SCALE = 0.85;
 
     function fitPages() {
         var pages = document.querySelectorAll('.page');
@@ -487,6 +488,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             var h = inner.offsetHeight;
             if (h > TARGET) {
                 var scale = TARGET / h;
+                if (scale < MIN_SCALE) scale = MIN_SCALE;
                 inner.style.transformOrigin = 'top left';
                 inner.style.transform = 'scale(' + scale + ')';
                 inner.style.width = (100 / scale) + '%'; // kompensasi lebar agar pas setelah di-scale
