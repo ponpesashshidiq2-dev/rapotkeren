@@ -344,8 +344,8 @@ table.growth-single td:nth-child(3) { padding-left: 6mm; }
     .no-print { display: none !important; }
     .page { margin: 0; padding: 0 !important; box-shadow: none; width: auto; min-height: auto; page-break-after: always; }
     .page:last-child { page-break-after: auto; }
-    /* Konten tetap punya jarak dari tepi lewat padding .page-inner */
-    .page-inner { min-height: auto !important; }
+    /* Konten tetap lebar 166mm seperti sebelumnya (padding sisi 22mm), background tetap mepet tepi */
+    .page-inner { min-height: auto !important; padding-left: 22mm; padding-right: 22mm; }
     /* Biodata dijamin maksimal 1 lembar A4 (A4 penuh 297mm) */
     .page-biodata { height: 297mm; max-height: 297mm; overflow: hidden; }
 }
