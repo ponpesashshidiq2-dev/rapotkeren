@@ -38,6 +38,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($act === 'edit_capdesc') {
+        $id = (int)$_POST['id'];
+        $teks = trim($_POST['teks'] ?? '');
+        if ($id > 0 && $teks !== '') {
+            $db->prepare('UPDATE capaian_deskripsi SET teks = ? WHERE id = ?')->execute([$teks, $id]);
+            flash('Deskripsi diubah.');
+        }
+    }
+
     if ($act === 'del_capdesc') {
         $db->prepare('DELETE FROM capaian_deskripsi WHERE id = ?')->execute([(int)$_POST['id']]);
         flash('Deskripsi dihapus.');
@@ -139,7 +148,12 @@ $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
                 <ul class="cap-list">
                     <?php foreach ($byLevel[$lvl] ?? [] as $d): ?>
                     <li>
-                        <span><?= e($d['teks']) ?></span>
+                        <form method="post" class="inline" style="flex:1; display:flex; gap:6px; align-items:center">
+                            <input type="hidden" name="act" value="edit_capdesc">
+                            <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
+                            <input name="teks" value="<?= e($d['teks']) ?>" required style="flex:1; min-width:120px">
+                            <button class="btn btn-sm">Ubah</button>
+                        </form>
                         <form method="post" class="inline" onsubmit="return confirm('Hapus deskripsi ini?')">
                             <input type="hidden" name="act" value="del_capdesc">
                             <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
