@@ -115,12 +115,6 @@ if ($hideAik) {
         return !(strpos($n, 'al islam') !== false || strpos($n, 'kemuhammadiyahan') !== false);
     }));
 }
-$splitIds = [];
-foreach ($cps as $c) {
-    $n = strtolower($c['nama']);
-    $splitIds[(int)$c['id']] = (strpos($n, 'jati diri') !== false) || (strpos($n, 'literasi') !== false);
-}
-
 // Ambil semua deskripsi capaian sekali, kelompokkan per sub-bidang
 $descPerSub = [];
 foreach ($db->query('SELECT * FROM capaian_deskripsi ORDER BY urutan, id') as $d) {
@@ -158,11 +152,7 @@ foreach ($db->query('SELECT * FROM capaian_deskripsi ORDER BY urutan, id') as $d
         <div class="cp-section">
             <div class="cp-section-head">
                 <h3><?= e($cp['nama']) ?></h3>
-                <?php if ($splitIds[(int)$cp['id']]): ?>
-                    <span class="badge badge-green">Dicetak 2 Lembar A4</span>
-                <?php else: ?>
-                    <span class="badge">Dicetak 1 Lembar A4</span>
-                <?php endif; ?>
+                <span class="badge">Dicetak 1 Lembar A4</span>
             </div>
 
             <?php

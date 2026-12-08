@@ -8,16 +8,13 @@ $st->execute($scope['params']);
 $anakList = $st->fetchAll();
 $profil = getProfil($db);
 
-// Hitung jumlah lembar CP dinamis (Jati Diri & Literasi = 2 lembar, sisanya 1)
+// Hitung jumlah lembar CP (semua CP = 1 lembar)
 $cpNames = $db->query('SELECT nama FROM cp ORDER BY urutan, id')->fetchAll(PDO::FETCH_COLUMN);
 $cpSheets = 0;
-$splitCpLabels = [];
 foreach ($cpNames as $n) {
     $ln = strtolower($n);
     if (!empty($profil['hide_aik']) && (strpos($ln, 'al islam') !== false || strpos($ln, 'kemuhammadiyahan') !== false)) continue;
-    $isSplit = (strpos($ln, 'jati diri') !== false) || (strpos($ln, 'literasi') !== false);
-    $cpSheets += $isSplit ? 2 : 1;
-    if ($isSplit) $splitCpLabels[] = $n;
+    $cpSheets += 1;
 }
 $isiPages = $cpSheets + 2; // + Refleksi + Pertumbuhan/Pengesahan
 $allPages = $isiPages + 2; // + Cover & Biodata
@@ -37,10 +34,10 @@ $allPages = $isiPages + 2; // + Cover & Biodata
         <div style="font-weight:700; color:var(--hijau-botol); font-size:14px; margin-bottom:8px;">Ketentuan Format Cetak A4:</div>
         <ul style="margin:0 0 0 18px; padding:0; line-height:1.8; font-size:13.5px; color:var(--text-secondary);">
             <li><strong>Cover & Biodata</strong>: Terpisah dari isi raport (2 halaman: Sampul Sekolah & Biodata Anak + Pasfoto).</li>
-            <li><strong>Isi Raport CP</strong>: 1 CP = 1 lembar A4, <em>kecuali</em> <strong>Jati Diri</strong> dan <strong>Dasar Literasi, Matematika, Sains, Tekno &amp; Seni</strong> yang dibagi menjadi <strong>2 lembar</strong> (lembar 1: 3 sub-CP tanpa foto; lembar 2: sisa sub-CP + foto 1&amp;2). <strong>AIK</strong> kini cukup 1 lembar.</li>
+            <li><strong>Isi Raport CP</strong>: 1 CP = 1 lembar A4 (termasuk <strong>Jati Diri</strong> dan <strong>Dasar Literasi, Matematika, Sains, Tekno &amp; Seni</strong> yang semuanya kini cukup <strong>1 lembar</strong>). <strong>AIK</strong> cukup 1 lembar.</li>
             <li><strong>Refleksi Orang Tua</strong>: 1 lembar terpisah berisi daftar pertanyaan (bisa ditambah/dihapus) + jeda tulis tangan — kelola lewat menu <a href="index.php?route=refleksi" style="font-weight:600; text-decoration:underline;">Refleksi Orang Tua</a>.</li>
             <li><strong>Deskripsi</strong>: Berisi <strong>gabungan deskripsi yang dicentang</strong> pada menu <a href="index.php?route=penilaian" style="font-weight:600; text-decoration:underline;">Penilaian</a> — diawali nama anak ("Ananda ..."); deskripsi yang tidak dicentang tidak masuk raport.</li>
-            <li><strong>Foto Kegiatan</strong>: 2 foto per CP (maks. portrait) — diunggah lewat menu <a href="index.php?route=foto" style="font-weight:600; text-decoration:underline;">Foto Kegiatan</a>. Pada CP 2 lembar, foto tampil di lembar 2.</li>
+            <li><strong>Foto Kegiatan</strong>: 2 foto per CP (maks. portrait) — diunggah lewat menu <a href="index.php?route=foto" style="font-weight:600; text-decoration:underline;">Foto Kegiatan</a>.</li>
             <li><strong>Pertumbuhan, Kehadiran &amp; Pengesahan</strong>: 1 lembar memuat tabel pertumbuhan/kehadiran serta tanda tangan (Orang Tua/Wali, Guru Kelas, Kepala Sekolah + NIP dari menu <a href="index.php?route=profil" style="font-weight:600; text-decoration:underline;">Profil</a>).</li>
             <?php if (!empty($profil['background_rapot'])): ?>
             <li><strong>Background Rapot Kustom Aktif</strong>: Berlaku untuk halaman isi raport (CP, Refleksi, Pertumbuhan &amp; Pengesahan) — cover &amp; biodata memakai bingkai bawaan. Diunggah di menu <a href="index.php?route=profil" style="font-weight:600; text-decoration:underline;">Profil</a>.</li>
@@ -75,7 +72,7 @@ $allPages = $isiPages + 2; // + Cover & Biodata
                 <input type="radio" name="bagian" value="isi" checked style="width:18px; height:18px; margin-top:2px; accent-color:var(--hijau-daun);">
                 <div>
                     <div style="font-weight:700; color:var(--hijau-botol); font-size:14px;">1. Isi Raport Saja (<?= $isiPages ?> Halaman)</div>
-                    <div class="muted" style="font-size:12.5px; margin-top:3px;"><?= $cpSheets ?> lembar CP<?= $splitCpLabels ? ' (' . count($splitCpLabels) . ' CP terbagi 2 lembar)' : '' ?> + Refleksi Orang Tua + Pertumbuhan &amp; Pengesahan.</div>
+                    <div class="muted" style="font-size:12.5px; margin-top:3px;"><?= $cpSheets ?> lembar CP + Refleksi Orang Tua + Pertumbuhan &amp; Pengesahan.</div>
                 </div>
             </label>
 

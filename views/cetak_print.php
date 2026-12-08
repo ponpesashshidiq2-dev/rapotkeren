@@ -76,18 +76,10 @@ function tanggalIndo($tgl = null) {
     return $d->format('j') . ' ' . $bulan[(int)$d->format('n')] . ' ' . $d->format('Y');
 }
 
-// Split 2 lembar saat cetak: hanya Jati Diri & Literasi (AIK cukup 1 lembar)
-if (!function_exists('isSplitCp')) {
-    function isSplitCp($namaCp) {
-        $n = strtolower($namaCp);
-        return (strpos($n, 'jati diri') !== false) || (strpos($n, 'literasi') !== false);
-    }
-}
-
-// Hitung jumlah halaman
+// Hitung jumlah halaman — tiap CP selalu 1 halaman
 $totalIsiPages = 2; // refleksi + lembar pertumbuhan/pengesahan
 foreach ($cps as $cp) {
-    $totalIsiPages += isSplitCp($cp['nama']) ? 2 : 1;
+    $totalIsiPages += 1;
 }
 $totalAllPages = $totalIsiPages + 2; // + cover & biodata
 $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $totalIsiPages : $totalAllPages);
@@ -289,19 +281,10 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
     $st->execute([$anakId, $cp['id']]);
     foreach ($st->fetchAll() as $r) $fotos[(int)$r['urutan']] = $r;
 
-    $split = isSplitCp($cp['nama']);
-    if ($split) {
-        // Jati Diri / Literasi: 2 lembar — L1: 3 sub-CP tanpa foto; L2: sisa sub-CP + foto 1&2
-        $pages = [
-            ['title_suffix' => ' (BAGIAN 1)', 'subs' => array_slice($subs, 0, 3), 'show_foto' => false],
-            ['title_suffix' => ' (BAGIAN 2)', 'subs' => array_slice($subs, 3),    'show_foto' => true, 'foto_start' => 1],
-        ];
-    } else {
-        // Semua CP lain (termasuk AIK): 1 lembar — semua sub-CP + foto 1&2
-        $pages = [
-            ['title_suffix' => '', 'subs' => $subs, 'show_foto' => true, 'foto_start' => 1],
-        ];
-    }
+    // Semua CP: 1 lembar — semua sub-CP + foto 1&2
+    $pages = [
+        ['title_suffix' => '', 'subs' => $subs, 'show_foto' => true, 'foto_start' => 1],
+    ];
     ?>
 
     <?php foreach ($pages as $pInfo): $isiCounter++; $isFirstIsi = ($isiCounter === 1); ?>
@@ -469,12 +452,11 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
 </body>
 <script>
 // Auto-scale: setiap lembar dipaksa pas 1 halaman A4.
-// Jarak sudah dirapatkan via print.css; scale hanya cadangan dan dibatasi
-// minimum 0.85 agar ukuran huruf tidak terlalu mengecil.
+// Jarak sudah dirapatkan via print.css; scale menyesuaikan berapa pun
+// agar konten tidak pernah melebihi 1 halaman.
 (function () {
     var MM = 96 / 25.4;                 // px per mm (CSS)
     var TARGET = 277 * MM - 2;          // tinggi maks page-inner (297mm - margin 1cm x2 = 277mm), sisa 2px jaga2
-    var MIN_SCALE = 0.85;
 
     function fitPages() {
         var pages = document.querySelectorAll('.page');
@@ -491,7 +473,6 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             var h = inner.offsetHeight;
             if (h > TARGET) {
                 var scale = TARGET / h;
-                if (scale < MIN_SCALE) scale = MIN_SCALE;
                 inner.style.transformOrigin = 'top left';
                 inner.style.transform = 'scale(' + scale + ')';
                 inner.style.width = (100 / scale) + '%'; // kompensasi lebar agar pas setelah di-scale

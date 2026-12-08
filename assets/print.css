@@ -204,6 +204,9 @@ table.identitas .colon { width: 4mm; }
 /* Deskripsi raport per CP — tanpa label subCP, tiap subCP satu paragraf */
 .cp-desc {
     margin-bottom: 3mm;
+    border: 1px solid #c2e0cf;
+    border-radius: 2mm;
+    padding: 3mm 4mm;
 }
 .cp-desc p {
     margin: 0 0 3mm;
@@ -220,7 +223,7 @@ table.identitas .colon { width: 4mm; }
 }
 .foto-row { display: flex; gap: 5mm; justify-content: center; }
 .foto-cell {
-    width: 62mm; background: #f4fbf6; border: 1px solid #bce2cb;
+    width: 30mm; background: #f4fbf6; border: 1px solid #bce2cb;
     border-radius: 2mm; padding: 3mm;
 }
 .foto-img {
