@@ -242,6 +242,13 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             <?php endforeach; ?>
         </table>
 
+        <div class="band band-pink">KELOMPOK &amp; SEMESTER</div>
+        <table class="identitas">
+            <tr><td class="lbl">Kelompok</td><td class="colon">:</td><td><?= e($anak['kelompok'] ?: '-') ?></td></tr>
+            <tr><td class="lbl">Semester</td><td class="colon">:</td><td><?= e($profil['semester'] ?: '-') ?></td></tr>
+            <tr><td class="lbl">Tahun Ajaran</td><td class="colon">:</td><td><?= e($profil['tahun_ajaran'] ?: '-') ?></td></tr>
+        </table>
+
         <div class="sign-row">
             <div class="photo-34">
                 <?php if (!empty($anak['foto']) && file_exists(BASE_DIR . '/' . $anak['foto'])): ?>
