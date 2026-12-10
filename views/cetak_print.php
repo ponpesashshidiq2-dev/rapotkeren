@@ -200,7 +200,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
                 'Nama lengkap' => $anak['nama_lengkap'],
                 'Nama panggilan' => $anak['nama_panggilan'] ?: '-',
                 'NISN / NIS' => $anak['nisn'] ?: '-',
-                'Tempat, tanggal lahir' => trim($anak['tempat_lahir'] . ', ' . $anak['tanggal_lahir'], ', ') ?: '-',
+                'Tempat, tanggal lahir' => trim($anak['tempat_lahir'] . ', ' . (!empty($anak['tanggal_lahir']) ? tanggalIndo($anak['tanggal_lahir']) : ''), ', ') ?: '-',
                 'Jenis kelamin' => $anak['jenis_kelamin'] ?: '-',
                 'Agama' => $anak['agama'] ?: '-',
                 'Anak ke-' => $anak['anak_ke'] ?: '-',
@@ -240,13 +240,6 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
             foreach ($rows as $label => $val): ?>
             <tr><td class="lbl"><?= e($label) ?></td><td class="colon">:</td><td><?= e($val) ?></td></tr>
             <?php endforeach; ?>
-        </table>
-
-        <div class="band band-pink">KELOMPOK &amp; SEMESTER</div>
-        <table class="identitas">
-            <tr><td class="lbl">Kelompok</td><td class="colon">:</td><td><?= e($anak['kelompok'] ?: '-') ?></td></tr>
-            <tr><td class="lbl">Semester</td><td class="colon">:</td><td><?= e($profil['semester'] ?: '-') ?></td></tr>
-            <tr><td class="lbl">Tahun Ajaran</td><td class="colon">:</td><td><?= e($profil['tahun_ajaran'] ?: '-') ?></td></tr>
         </table>
 
         <div class="sign-row">
