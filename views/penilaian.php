@@ -204,7 +204,7 @@ foreach ($db->query('SELECT * FROM capaian_deskripsi ORDER BY urutan, id') as $d
 <!-- Preview teks raport semua CP -->
 <div class="panel">
     <h2>Preview Deskripsi untuk Cetak</h2>
-    <?php foreach ($cps as $cp): ?>
+    <?php $firstDescDone = false; foreach ($cps as $cp): ?>
         <?php
         $subs = $db->prepare('SELECT * FROM sub_cp WHERE cp_id = ? ORDER BY urutan, id');
         $subs->execute([$cp['id']]);
@@ -214,7 +214,8 @@ foreach ($db->query('SELECT * FROM capaian_deskripsi ORDER BY urutan, id') as $d
             <strong style="color:var(--hijau-botol);"><?= e($cp['nama']) ?></strong>
             <?php foreach ($subs as $sub): ?>
                 <?php
-                $text = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan);
+                $text = deskripsiCentangText((int)$sub['id'], $centang, $db, $panggilan, !$firstDescDone);
+                if ($text !== '') $firstDescDone = true;
                 ?>
                 <div class="preview-item">
                     <strong><?= e($sub['nama']) ?></strong>

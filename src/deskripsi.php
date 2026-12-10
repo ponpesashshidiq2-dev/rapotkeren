@@ -21,17 +21,18 @@ function joinKalimat(array $arr): string {
 /**
  * Susun teks raport dari deskripsi yang dicentang pada satu sub-bidang.
  * $centang = [deskripsi_id => true] (dari tabel penilaian_centang)
- * Urutan: BB → MB → BSH → BSB, lalu urutan input.
+ * Urutan: BSB → BSH → MB → BB, lalu urutan input.
  * Tiap deskripsi jadi kalimat terpisah diawali "Ananda"; hanya kalimat
  * pertama yang mendapat nama anak ($panggilan).
- * Hasil: "Ananda Budi mulai berbagi dengan teman. Ananda menunggu giliran dengan sabar."
+ * $awal = true → paragraf pertama raport diawali kata "Alhamdulillah, ".
+ * Hasil: "Alhamdulillah, Ananda Budi mulai berbagi dengan teman. Ananda menunggu giliran dengan sabar."
  */
-function deskripsiCentangText(int $subId, array $centang, PDO $db, string $panggilan = ''): string {
+function deskripsiCentangText(int $subId, array $centang, PDO $db, string $panggilan = '', bool $awal = false): string {
     if (!$centang) return '';
     $st = $db->prepare("SELECT id, teks FROM capaian_deskripsi
                         WHERE sub_cp_id = ?
-                        ORDER BY CASE level WHEN 'BB' THEN 0 WHEN 'MB' THEN 1
-                                             WHEN 'BSH' THEN 2 ELSE 3 END, urutan, id");
+                        ORDER BY CASE level WHEN 'BSB' THEN 0 WHEN 'BSH' THEN 1
+                                             WHEN 'MB' THEN 2 ELSE 3 END, urutan, id");
     $st->execute([$subId]);
     $picked = [];
     foreach ($st->fetchAll() as $r) {
@@ -49,6 +50,9 @@ function deskripsiCentangText(int $subId, array $centang, PDO $db, string $pangg
         $out[] = $i === 0
             ? 'Ananda' . ($panggilan !== '' ? ' ' . $panggilan : '') . ' ' . $teks . '.'
             : 'Ananda ' . $teks . '.';
+    }
+    if ($awal) {
+        $out[0] = 'Alhamdulillah, ' . $out[0];
     }
     return implode(' ', $out);
 }

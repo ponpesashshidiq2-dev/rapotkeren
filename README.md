@@ -15,7 +15,7 @@ Aplikasi cetak raport TK/PAUD berbasis web dengan **PHP 8 + SQLite** (tanpa fram
   5. AIK (Alam dan Keterampilan Hidup)
 
   Tiap CP punya **sub-bidang** (mis. Emosional, Hubungan Sosial, Kesehatan & Keselamatan Diri); tiap sub-bidang punya **4 kolom deskripsi BB / MB / BSH / BSB** (Belum Berkembang, Mulai Berkembang, Berkembang Sesuai Harapan, Berkembang Sangat Baik) — semuanya **bisa ditambah/hapus** dari menu.
-- **Penilaian Anak** — **centang bebas deskripsi** dari Data Capaian; yang tercentang digabung menjadi **teks raport diawali "Ananda + nama anak"** (yang tidak dicentang tidak masuk), **upload 2 foto kegiatan + keterangan** per CP.
+- **Penilaian Anak** — **centang bebas deskripsi** dari Data Capaian; yang tercentang digabung menjadi **teks raport** (urutan **BSB → BSH → MB → BB**) diawali **"Alhamdulillah, Ananda + nama anak"** pada paragraf pertama raport (yang tidak dicentang tidak masuk), **upload 2 foto kegiatan + keterangan** per CP.
 - **Cetak (satu menu)** — satu proses cetak menghasilkan dokumen lengkap:
   1. Cover — Data Satuan Pendidikan (dengan logo)
   2. Data Peserta Didik
