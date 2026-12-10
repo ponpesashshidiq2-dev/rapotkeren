@@ -24,7 +24,7 @@ function joinKalimat(array $arr): string {
  * Urutan: BSB → BSH → MB → BB, lalu urutan input.
  * Tiap deskripsi jadi kalimat terpisah diawali "Ananda"; hanya kalimat
  * pertama yang mendapat nama anak ($panggilan).
- * $awal = true → paragraf pertama raport diawali kata "Alhamdulillah, ".
+ * $awal = true → paragraf pertama tiap CP diawali kata "Alhamdulillah, ".
  * Hasil: "Alhamdulillah, Ananda Budi mulai berbagi dengan teman. Ananda menunggu giliran dengan sabar."
  */
 function deskripsiCentangText(int $subId, array $centang, PDO $db, string $panggilan = '', bool $awal = false): string {

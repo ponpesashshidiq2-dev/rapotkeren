@@ -268,9 +268,10 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
 
 <?php if ($bagian === 'semua' || $bagian === 'isi'): ?>
 <!-- ============ HALAMAN CAPAIAN PEMBELAJARAN (CP) ============ -->
-<?php $isiCounter = 0; $firstDescDone = false; ?>
+<?php $isiCounter = 0; ?>
 <?php foreach ($cps as $cp): ?>
     <?php
+    $firstDescDone = false;
     $subs = $db->prepare('SELECT * FROM sub_cp WHERE cp_id = ? ORDER BY urutan, id');
     $subs->execute([$cp['id']]);
     $subs = $subs->fetchAll();
