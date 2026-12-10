@@ -1319,11 +1319,24 @@ select,
     display: flex;
     gap: 6px;
 }
-.add-form-sm input {
+.add-form-sm input,
+.add-form-sm textarea {
     flex: 1;
     min-width: 0;
+}
+.add-form-sm input {
     font-size: 13px;
     padding: 7px 9px;
+}
+.cap-list textarea,
+.add-form-sm textarea {
+    min-height: 34px;
+    height: auto;
+    padding: 7px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    resize: none;
+    overflow: hidden;
 }
 
 .preview-item {

@@ -148,10 +148,10 @@ $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
                 <ul class="cap-list">
                     <?php foreach ($byLevel[$lvl] ?? [] as $d): ?>
                     <li>
-                        <form method="post" class="inline" style="flex:1; display:flex; gap:6px; align-items:center">
+                        <form method="post" class="inline" style="flex:1; display:flex; gap:6px; align-items:flex-start">
                             <input type="hidden" name="act" value="edit_capdesc">
                             <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">
-                            <input name="teks" value="<?= e($d['teks']) ?>" required style="flex:1; min-width:120px">
+                            <textarea name="teks" required data-grow><?= e($d['teks']) ?></textarea>
                             <button class="btn btn-sm">Ubah</button>
                         </form>
                         <form method="post" class="inline" onsubmit="return confirm('Hapus deskripsi ini?')">
@@ -167,7 +167,7 @@ $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
                     <input type="hidden" name="act" value="add_capdesc">
                     <input type="hidden" name="sub_cp_id" value="<?= (int)$sub['id'] ?>">
                     <input type="hidden" name="level" value="<?= e($lvl) ?>">
-                    <input name="teks" placeholder="Tambah deskripsi <?= e($lvl) ?>..." required>
+                    <textarea name="teks" placeholder="Tambah deskripsi <?= e($lvl) ?>..." required data-grow></textarea>
                     <button class="btn btn-sm">Tambah</button>
                 </form>
             </div>
@@ -184,4 +184,14 @@ $cps = $db->query('SELECT * FROM cp ORDER BY urutan, id')->fetchAll();
     </form>
 </div>
 <?php endforeach; ?>
+<script>
+function autoGrow(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+}
+document.querySelectorAll('textarea[data-grow]').forEach(autoGrow);
+document.addEventListener('input', function (e) {
+    if (e.target.matches('textarea[data-grow]')) autoGrow(e.target);
+});
+</script>
 <?php page_footer(); ?>
