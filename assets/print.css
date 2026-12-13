@@ -355,6 +355,12 @@ table.growth-single td:nth-child(3) { padding-left: 6mm; }
     margin-top: 10mm; line-height: 1.6;
 }
 
+/* Lembar Refleksi & Pengesahan: tulisan hitam (th Refleksi tetap putih) */
+.page-refleksi .page-inner,
+.page-refleksi .page-inner *:not(th) { color: #000; }
+.page-pengesahan,
+.page-pengesahan * { color: #000; }
+
 /* Saat cetak — tanpa margin kertas (@page margin 0) agar background mepet tepi */
 @media print {
     body { background: #fff; }

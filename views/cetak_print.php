@@ -121,6 +121,14 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
 .page-biodata .page-inner::after {
     display: none !important;
 }
+/* Cetak: halaman isi selalu penuh 1 A4 supaya background tidak mengikuti tinggi isi */
+@media print {
+    .page:not(.page-cover-official):not(.page-biodata) {
+        height: 297mm;
+        max-height: 297mm;
+        overflow: hidden;
+    }
+}
 </style>
 <?php endif; ?>
 </head>
@@ -359,7 +367,7 @@ $currentPageCount = ($bagian === 'cover_biodata') ? 2 : (($bagian === 'isi') ? $
 <?php endforeach; ?>
 
 <!-- ============ LEMBAR REFLEKSI ORANG TUA (terpisah) ============ -->
-<section class="page">
+<section class="page page-refleksi">
     <div class="page-inner">
         <div class="refleksi-title">REFLEKSI ORANG TUA</div>
         <table class="refleksi-tbl">
