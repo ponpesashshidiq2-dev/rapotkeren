@@ -125,16 +125,14 @@ body {
     letter-spacing: .5px; margin-top: 3mm; text-transform: uppercase;
 }
 .official-child-note {
-    font-size: 13.5px; font-weight: 700; color: #187a46;
+    font-size: 13px; font-weight: 700; color: #187a46;
     margin-top: 2mm; text-align: center;
 }
 .official-foot {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 50mm; /* layar: 10mm padding page + 50mm = 60mm (6cm) dari tepi halaman */
+    margin-top: 10mm; /* jarak 1cm dari blok nama anak */
     text-align: center;
 }
+.official-foot .official-child-note:first-child { margin-top: 0; }
 
 .band {
     text-align: center; padding: 2.8mm; font-size: 13.5px; font-weight: 700;
@@ -148,6 +146,13 @@ table.identitas { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.identitas td { padding: 1.5mm 2mm; vertical-align: top; font-size: 12.8px; font-weight: 700; color: #0b3821; }
 table.identitas .lbl { width: 52mm; font-weight: 700; }
 table.identitas .colon { width: 4mm; }
+
+/* Tabel identitas cover: 13px Arial tidak tebal */
+.identitas.identitas-official td {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+}
 
 /* Data anak: foto + ttd */
 .sign-row { display: flex; justify-content: space-between; margin-top: 7mm; align-items: flex-end; }
@@ -354,9 +359,8 @@ table.growth-single td:nth-child(3) { padding-left: 6mm; }
     .page-inner { min-height: auto !important; padding-left: 22mm; padding-right: 22mm; }
     /* Biodata dijamin maksimal 1 lembar A4 (A4 penuh 297mm) */
     .page-biodata { height: 297mm; max-height: 297mm; overflow: hidden; }
-    /* Cover penuh A4 agar jarak teks bawah terukur dari tepi kertas (6cm) */
+    /* Cover penuh A4 agar sama dengan preview layar */
     .page-cover-official .page-inner { min-height: 297mm !important; }
-    .page-cover-official .official-foot { bottom: 60mm; }
     /* Biodata: margin atas 3cm, kanan-kiri 2cm dari tepi kertas */
     .page-biodata .page-inner { padding: 30mm 20mm 11mm; }
 }
