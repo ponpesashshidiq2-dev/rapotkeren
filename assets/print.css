@@ -125,7 +125,7 @@ body {
     letter-spacing: .5px; margin-top: 3mm; text-transform: uppercase;
 }
 .official-child-note {
-    font-size: 13px; font-weight: 700; color: #187a46;
+    font-size: 14px; font-weight: 700; color: #187a46;
     margin-top: 2mm; text-align: center;
 }
 .official-foot {
@@ -147,11 +147,12 @@ table.identitas td { padding: 1.5mm 2mm; vertical-align: top; font-size: 12.8px;
 table.identitas .lbl { width: 52mm; font-weight: 700; }
 table.identitas .colon { width: 4mm; }
 
-/* Tabel identitas cover: 13px Arial tidak tebal */
+/* Tabel identitas cover: 13px Arial tidak tebal, spasi baris 1.5 */
 .identitas.identitas-official td {
     font-family: Arial, sans-serif;
     font-size: 13px;
     font-weight: 400;
+    line-height: 1.5;
 }
 
 /* Data anak: foto + ttd */
