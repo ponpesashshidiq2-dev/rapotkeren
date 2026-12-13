@@ -184,9 +184,13 @@ table.identitas .colon { width: 4mm; }
 .page-biodata .sign-date { font-size: 12px; margin-bottom: 1mm; font-weight: 400; }
 .page-biodata .sign-label { font-size: 12.5px; font-weight: 400; }
 .page-biodata .sign-name { font-size: 12.5px; }
-/* Seluruh tulisan halaman Keterangan Diri Anak Didik hitam */
+/* Halaman biodata: tulisan hitam & tidak tebal, kecuali judul tetap bold */
 .page-biodata .page-inner,
-.page-biodata .page-inner * { color: #000; }
+.page-biodata .page-inner * { color: #000; font-weight: 400; }
+.page-biodata h1.cover-title { font-weight: 800; }
+/* Nama kepala TK dijamin memakai Arial */
+.page-biodata .sign-name,
+.page-biodata .sign-name * { font-family: Arial, sans-serif !important; }
 
 /* Halaman CP */
 .meta { width: 100%; border-collapse: collapse; margin-bottom: 2mm; table-layout: fixed; }
