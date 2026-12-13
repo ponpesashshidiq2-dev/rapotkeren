@@ -188,6 +188,7 @@ table.identitas .colon { width: 4mm; }
 .page-biodata .page-inner,
 .page-biodata .page-inner * { color: #000; font-weight: 400; }
 .page-biodata h1.cover-title { font-weight: 800; }
+.page-biodata .sign-name strong { font-weight: 700; }
 /* Nama kepala TK dijamin memakai Arial */
 .page-biodata .sign-name,
 .page-biodata .sign-name * { font-family: Arial, sans-serif !important; }
