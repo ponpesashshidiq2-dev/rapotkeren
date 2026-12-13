@@ -24,23 +24,34 @@ function joinKalimat(array $arr): string {
  * Urutan: BSB → BSH → MB → BB, lalu urutan input.
  * Tiap deskripsi jadi kalimat terpisah diawali "Ananda"; hanya kalimat
  * pertama yang mendapat nama anak ($panggilan).
- * $awal = true → paragraf pertama tiap CP diawali kata "Alhamdulillah, ".
+ * $awal = true → paragraf pertama tiap CP diawali kata "Alhamdulillah, ",
+ * kecuali kalimat pertamanya berasal dari level BB (Belum Berkembang).
+ * Awalan "Alhamdulillah, / ananda / nama" yang sudah terlanjur ada di teks
+ * data dibuang dulu agar tidak double saat cetak.
  * Hasil: "Alhamdulillah, Ananda Budi mulai berbagi dengan teman. Ananda menunggu giliran dengan sabar."
  */
 function deskripsiCentangText(int $subId, array $centang, PDO $db, string $panggilan = '', bool $awal = false): string {
     if (!$centang) return '';
-    $st = $db->prepare("SELECT id, teks FROM capaian_deskripsi
+    $st = $db->prepare("SELECT id, teks, level FROM capaian_deskripsi
                         WHERE sub_cp_id = ?
                         ORDER BY CASE level WHEN 'BSB' THEN 0 WHEN 'BSH' THEN 1
                                              WHEN 'MB' THEN 2 ELSE 3 END, urutan, id");
     $st->execute([$subId]);
     $picked = [];
+    $firstLevel = null;
     foreach ($st->fetchAll() as $r) {
         if (isset($centang[(int)$r['id']])) {
             $teks = trim($r['teks']);
             if ($teks === '') continue;
+            $teks = preg_replace('/^(?:alhamdulillah\s*,?\s*)+/i', '', $teks);
             $teks = preg_replace('/^ananda\s+/i', '', $teks);
+            if ($panggilan !== '') {
+                $teks = preg_replace('/^' . preg_quote($panggilan, '/') . '\s+/i', '', $teks);
+            }
+            $teks = trim($teks);
+            if ($teks === '') continue;
             $teks = preg_replace('/\s*\.+$/', '', $teks);
+            if ($firstLevel === null) $firstLevel = $r['level'];
             $picked[] = $teks;
         }
     }
@@ -51,7 +62,7 @@ function deskripsiCentangText(int $subId, array $centang, PDO $db, string $pangg
             ? 'Ananda' . ($panggilan !== '' ? ' ' . $panggilan : '') . ' ' . $teks . '.'
             : 'Ananda ' . $teks . '.';
     }
-    if ($awal) {
+    if ($awal && $firstLevel !== 'BB') {
         $out[0] = 'Alhamdulillah, ' . $out[0];
     }
     return implode(' ', $out);
