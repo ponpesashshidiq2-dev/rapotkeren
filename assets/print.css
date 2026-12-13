@@ -128,6 +128,13 @@ body {
     font-size: 13.5px; font-weight: 700; color: #187a46;
     margin-top: 2mm; text-align: center;
 }
+.official-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20mm; /* layar: 10mm padding page + 20mm = 30mm (3cm) dari tepi halaman */
+    text-align: center;
+}
 
 .band {
     text-align: center; padding: 2.8mm; font-size: 13.5px; font-weight: 700;
@@ -141,10 +148,6 @@ table.identitas { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.identitas td { padding: 1.5mm 2mm; vertical-align: top; font-size: 12.8px; font-weight: 700; color: #0b3821; }
 table.identitas .lbl { width: 52mm; font-weight: 700; }
 table.identitas .colon { width: 4mm; }
-
-.pemisah {
-    text-align: center; font-size: 10px; color: #b7c0c8; margin-top: 8mm;
-}
 
 /* Data anak: foto + ttd */
 .sign-row { display: flex; justify-content: space-between; margin-top: 7mm; align-items: flex-end; }
@@ -175,7 +178,9 @@ table.identitas .colon { width: 4mm; }
 .page-biodata .sign-date { font-size: 12px; margin-bottom: 1mm; font-weight: 400; }
 .page-biodata .sign-label { font-size: 12.5px; font-weight: 400; }
 .page-biodata .sign-name { font-size: 12.5px; }
-.page-biodata .pemisah { margin-top: 3mm; }
+/* Seluruh tulisan halaman Keterangan Diri Anak Didik hitam */
+.page-biodata .page-inner,
+.page-biodata .page-inner * { color: #000; }
 
 /* Halaman CP */
 .meta { width: 100%; border-collapse: collapse; margin-bottom: 2mm; table-layout: fixed; }
@@ -349,4 +354,7 @@ table.growth-single td:nth-child(3) { padding-left: 6mm; }
     .page-inner { min-height: auto !important; padding-left: 22mm; padding-right: 22mm; }
     /* Biodata dijamin maksimal 1 lembar A4 (A4 penuh 297mm) */
     .page-biodata { height: 297mm; max-height: 297mm; overflow: hidden; }
+    /* Cover penuh A4 agar jarak teks bawah terukur dari tepi kertas (3cm) */
+    .page-cover-official .page-inner { min-height: 297mm !important; }
+    .page-cover-official .official-foot { bottom: 30mm; }
 }
