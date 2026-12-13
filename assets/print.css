@@ -132,7 +132,7 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 20mm; /* layar: 10mm padding page + 20mm = 30mm (3cm) dari tepi halaman */
+    bottom: 50mm; /* layar: 10mm padding page + 50mm = 60mm (6cm) dari tepi halaman */
     text-align: center;
 }
 
@@ -164,7 +164,7 @@ table.identitas .colon { width: 4mm; }
 .sign-name { font-size: 13px; font-weight: 700; text-decoration: underline; }
 
 /* ===== Biodata siswa — dipadatkan agar pas 1 halaman A4 ===== */
-.page-biodata .page-inner { padding: 9mm 11mm 11mm; }
+.page-biodata .page-inner { padding: 20mm 10mm 11mm; }
 .page-biodata .head-bar { font-size: 14pt; margin-bottom: 3.5mm; }
 .page-biodata .cover-title { font-size: 18px; margin: 3.5mm 0 1.5mm; }
 .page-biodata .cover-sub { font-size: 14px; margin-bottom: 4mm; }
@@ -354,7 +354,9 @@ table.growth-single td:nth-child(3) { padding-left: 6mm; }
     .page-inner { min-height: auto !important; padding-left: 22mm; padding-right: 22mm; }
     /* Biodata dijamin maksimal 1 lembar A4 (A4 penuh 297mm) */
     .page-biodata { height: 297mm; max-height: 297mm; overflow: hidden; }
-    /* Cover penuh A4 agar jarak teks bawah terukur dari tepi kertas (3cm) */
+    /* Cover penuh A4 agar jarak teks bawah terukur dari tepi kertas (6cm) */
     .page-cover-official .page-inner { min-height: 297mm !important; }
-    .page-cover-official .official-foot { bottom: 30mm; }
+    .page-cover-official .official-foot { bottom: 60mm; }
+    /* Biodata: margin atas 3cm, kanan-kiri 2cm dari tepi kertas */
+    .page-biodata .page-inner { padding: 30mm 20mm 11mm; }
 }
